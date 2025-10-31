@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SportController;
@@ -52,4 +53,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/survey-results', [SurveyController::class, 'storeResult']);
     Route::get('/documents', [DocumentController::class, 'index']); 
     Route::get('/discounts', [DiscountController::class, 'index']); 
+
+    Route::get('/gallery', [GalleryController::class, 'index']);
+    Route::get('/gallery/{id}', [GalleryController::class, 'show']);
 });
