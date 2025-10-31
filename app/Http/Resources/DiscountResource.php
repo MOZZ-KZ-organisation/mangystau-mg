@@ -9,14 +9,19 @@ class DiscountResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $files = json_decode($this->file_path, true);
-        $file = $files[0] ?? null;
         return [
             'id' => $this->id,
-            'file_url' => $file ? url('storage/' . $file['download_link']) : null,
-            'original_name' => $file['original_name'] ?? 'Unknown',
-            'created_at' => $this->created_at->format('d.m.Y'),
-            'file_size' => $this->getFileSize(),
+            'title' => $this->title,
+            'address' => $this->address,
+            'cities' => $this->cities ? explode(',', $this->cities) : [],
+            'is_online' => $this->is_online,
+            'is_offline' => $this->is_offline,
+            'promo_code' => $this->promo_code,
+            'note' => $this->note,
+            'daily_time' => $this->daily_start && $this->daily_end
+                ? "{$this->daily_start} - {$this->daily_end}"
+                : null,
+            'ends_at' => optional($this->ends_at)->toDateString(),
         ];
     }
 }

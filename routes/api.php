@@ -63,4 +63,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [NewspaperController::class, 'show']);
         Route::get('/{id}/download', [NewspaperController::class, 'download']);
     });
+
+    Route::get('/discounts', [DiscountController::class, 'index']);
 });

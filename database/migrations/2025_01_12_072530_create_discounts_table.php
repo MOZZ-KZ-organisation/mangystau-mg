@@ -10,7 +10,16 @@ return new class extends Migration
     {
         Schema::create('discounts', function (Blueprint $table) {
             $table->id();
-            $table->string('file_path');
+            $table->string('title');
+            $table->string('address')->nullable();
+            $table->string('cities')->nullable(); 
+            $table->boolean('is_online')->default(false);
+            $table->boolean('is_offline')->default(true);
+            $table->string('promo_code')->nullable();
+            $table->text('note')->nullable();
+            $table->time('daily_start')->nullable();
+            $table->time('daily_end')->nullable();
+            $table->date('ends_at')->nullable();
             $table->timestamps();
         });
     }
