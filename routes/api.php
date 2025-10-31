@@ -6,6 +6,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
@@ -65,4 +66,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('/discounts', [DiscountController::class, 'index']);
+
+    Route::prefix('vacancies')->group(function () {
+        Route::get('/', [JobVacancyController::class, 'index']);
+        Route::get('/{id}', [JobVacancyController::class, 'show']);
+        Route::post('/respond', [JobVacancyController::class, 'response']);
+    });
 });
