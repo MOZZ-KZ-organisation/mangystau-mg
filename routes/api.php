@@ -7,6 +7,7 @@ use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SportController;
 use App\Http\Controllers\SportTypeController;
@@ -56,4 +57,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/gallery', [GalleryController::class, 'index']);
     Route::get('/gallery/{id}', [GalleryController::class, 'show']);
+
+    Route::prefix('newspapers')->group(function () {
+        Route::get('/', [NewspaperController::class, 'index']);
+        Route::get('/{id}', [NewspaperController::class, 'show']);
+        Route::get('/{id}/download', [NewspaperController::class, 'download']);
+    });
 });
