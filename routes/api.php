@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CanteenController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CouncilController;
 use App\Http\Controllers\DiscountController;
@@ -78,4 +79,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/members', [CouncilController::class, 'members']); 
         Route::get('/plans', [CouncilController::class, 'plans']);
     });
+
+    Route::get('/canteen/menus', [CanteenController::class, 'index']);
 });

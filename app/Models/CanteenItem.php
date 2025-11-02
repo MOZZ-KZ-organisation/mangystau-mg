@@ -1,0 +1,11 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class CanteenItem extends Model
+{
+    protected $fillable = ['canteen_meal_id','title','weight'];
+}
