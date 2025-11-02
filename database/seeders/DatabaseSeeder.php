@@ -10,7 +10,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(VoyagerDatabaseSeeder::class);
         $subdivisions = [
             ['name' => 'Цех №1- ПППН, 81 подразделение'],
             ['name' => 'Цех №2- ПППН, 84 подразделение'],

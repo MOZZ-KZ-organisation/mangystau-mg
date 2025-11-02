@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('employee_number')->unique()->nullable();
-            $table->unsignedBigInteger('division_id')->nullable();
+            $table->unsignedBigInteger('subdivision_id')->nullable();
             $table->string('email')->unique();
             $table->string('phone')->unique()->nullable();
             $table->string('password');
