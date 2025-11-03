@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
             $table->string('file_path');
-            $table->text('text')->nullable();
             $table->timestamps();
         });    
     }

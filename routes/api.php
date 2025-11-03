@@ -30,7 +30,6 @@ Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);
 Route::get('subdivisions', [SubdivisionController::class, 'index']);
 Route::get('/documents/{document}/download', [DocumentController::class, 'download']); 
-Route::get('/discounts/{discount}/download', [DiscountController::class, 'download']); 
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
@@ -54,7 +53,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/surveys/{survey}', [SurveyController::class, 'show']);
     Route::post('/survey-results', [SurveyController::class, 'storeResult']);
     Route::get('/documents', [DocumentController::class, 'index']); 
-    Route::get('/discounts', [DiscountController::class, 'index']); 
 
     Route::get('/gallery', [GalleryController::class, 'index']);
     Route::get('/gallery/{id}', [GalleryController::class, 'show']);

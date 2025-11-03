@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class Document extends Model
 {
     use HasFactory;
-    protected $fillable = ['file_path', 'text'];
+    protected $fillable = ['file_path'];
     public function getFormattedDateAttribute()
     {
         Carbon::setLocale('ru');
