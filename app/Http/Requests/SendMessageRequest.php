@@ -14,7 +14,7 @@ class SendMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'message' => 'required|string|max:1000',
+            'body' => 'required|string|max:1000',
         ];
     }
 }

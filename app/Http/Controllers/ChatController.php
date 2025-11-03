@@ -2,66 +2,78 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\NewMessageSent;
 use App\Http\Requests\SendMessageRequest;
-use App\Http\Resources\ChatPreviewResource;
-use App\Http\Resources\ChatResource;
-use App\Http\Resources\MessageResource;
-use App\Models\Chat;
-use App\Models\Message;
-use App\Models\User;
+use App\Http\Resources\SupportMessageResource;
+use App\Models\NewsPost;
+use App\Models\SupportThread;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ChatController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $chats = Chat::where('user_id', $request->user()->id)->get();
-        return ChatPreviewResource::collection($chats);    
-    }
-
-    public function startChat(SendMessageRequest $request)
-    {
-        $user = $request->user();
-        $admin = User::whereHas('role', function ($query) {
-            $query->where('name', 'admin');
-        })->firstOrFail();        
-        $chat = Chat::firstOrCreate([
-            'title' => "Поддержка",
-            'user_id' => $user->id,
-            'admin_id' => $admin->id,
+        $user = Auth::user();
+        $latestNews = NewsPost::latest()->first();
+        $unreadNewsCount = NewsPost::whereDoesntHave('reads', function($q) use ($user){
+            $q->where('user_id',$user->id);
+        })->count();
+        $thread = SupportThread::firstOrCreate(['user_id'=>$user->id]);
+        $lastMsg = $thread->messages()->latest()->first();
+        $unreadSupportCount = $thread->messages()
+            ->whereNull('read_at')
+            ->where('user_id','!=',$user->id)
+            ->count();
+        return response()->json([
+            [
+                'title' => 'Новости',
+                'unread' => $unreadNewsCount,
+                'last_message_preview' => $latestNews?->title,
+                'last_message_date' => $this->humanTime($latestNews?->created_at)
+            ],
+            [
+                'title' => 'Поддержка',
+                'unread' => $unreadSupportCount,
+                'last_message_preview' => $lastMsg?->body,
+                'last_message_date' => $this->humanTime($lastMsg?->created_at)
+            ]
         ]);
-        $message = $chat->messages()->create([
-            'sender_id' => $user->id,
-            'message' => $request->message,
+    }
+
+    private function humanTime($time)
+    {
+        if(!$time) return null;
+        $diff = $time->diffInMinutes(now());
+        if ($diff < 1) return 'Только что';
+        if ($diff < 60) return $diff.' мин назад';
+        if ($diff < 120) return '1 час назад';
+        if ($time->isToday()) return $time->format('Сегодня в H:i');
+        if ($time->isYesterday()) return 'Вчера';
+        return $time->format('d.m.y');
+    }
+
+    protected function getThread(): SupportThread
+    {
+        return SupportThread::firstOrCreate([
+            'user_id' => auth()->id()
         ]);
-        event(new NewMessageSent($message));
-        return new ChatResource($chat);
     }
 
-    public function sendMessage(SendMessageRequest $request, Chat $chat)
+    public function support()
     {
-        $message = $chat->messages()->create([
-            'sender_id' => $request->user()->id,
-            'message' => $request->message,
+        $thread = $this->getThread();
+        return SupportMessageResource::collection(
+            $thread->messages()->oldest()->get()
+        );
+    }
+
+    public function storeSupport(SendMessageRequest $r)
+    {
+        $thread = $this->getThread();
+        $msg = $thread->messages()->create([
+            'user_id'=>auth()->id(),
+            'body'=>$r->body,
         ]);
-        event(new NewMessageSent($message));
-        return new MessageResource($message);
-    }
-
-    public function getMessages(Chat $chat)
-    {
-        $user = request()->user();
-        $chat->messages()
-            ->where('sender_id', '!=', $user->id)
-            ->where('is_read', false)
-            ->update(['is_read' => true]);
-        return new ChatResource($chat);
-    }
-
-    public function markAsRead(Message $message)
-    {
-        $message->update(['is_read' => true]);
-        return response()->json(['status' => 'ok']);
+        return new SupportMessageResource($msg);
     }
 }

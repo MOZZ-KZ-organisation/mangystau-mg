@@ -12,8 +12,6 @@ use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\SportController;
-use App\Http\Controllers\SportTypeController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
@@ -42,11 +40,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('news/{id}/unlike', [NewsController::class, 'unlike'])->name('news.unlike');
     Route::get('tags', [NewsController::class, 'getTags']);
 
-    Route::get('/chats', [ChatController::class, 'index']);
-    Route::post('/chats/start', [ChatController::class, 'startChat']);
-    Route::post('/chats/{chat}/messages', [ChatController::class, 'sendMessage']);
-    Route::get('/chats/{chat}/messages', [ChatController::class, 'getMessages']);
-
+    Route::get('/chats', [ChatController::class,'index']);
+    Route::get('/support',[ChatController::class,'support']);
+    Route::post('/support/message',[ChatController::class,'storeSupport']);
     Route::get('/notifications', [NotificationController::class, 'index']);
 
     Route::get('/surveys', [SurveyController::class, 'index']);
