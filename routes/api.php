@@ -49,8 +49,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/chats/{chat}/messages', [ChatController::class, 'getMessages']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
-    Route::get('/notifications/appeal-responses', [NotificationController::class, 'appealResponses']);
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 
     Route::get('/surveys', [SurveyController::class, 'index']);
     Route::get('/surveys/{survey}', [SurveyController::class, 'show']);
