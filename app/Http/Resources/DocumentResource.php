@@ -15,7 +15,7 @@ class DocumentResource extends JsonResource
             'id' => $this->id,
             'file_url' => $file ? url('storage/' . $file['download_link']) : null,
             'original_name' => $file['original_name'] ?? 'Unknown',
-            'created_at' => $this->created_at->format('d.m.Y'),
+            //'created_at' => $this->created_at->format('d.m.Y'),
             'file_size' => $this->getFileSize(),
         ];
     }
