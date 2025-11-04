@@ -1,6 +1,9 @@
 @php
-    $id = $dataTypeContent->id;
-    $url = $action->getRoute($id);
+    if ($dataTypeContent instanceof \Illuminate\Support\Collection) {
+        return;
+    }
+    $id = $dataTypeContent->getKey();
+    $url = route($dataType->slug.'.show', $id);
 @endphp
 <a href="{{ $url }}"
    title="Перейти в чат"
