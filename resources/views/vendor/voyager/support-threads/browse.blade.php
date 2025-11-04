@@ -1,16 +1,14 @@
 @extends('voyager::bread.browse')
-
 @section('content')
-    @php
-        // переименовываем action кнопки
-        add_filter('voyager.browse.action.button.text', function($defaultText, $action, $dataType, $data) {
-            // переименовываем только кнопку просмотра
-            if ($action instanceof \TCG\Voyager\Actions\ViewAction) {
-                return 'Перейти в чат';
-            }
-            return $defaultText;
-        }, 10, 4);
-    @endphp
-
-    @parent
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.btn[data-original-title="Просмотреть"]').forEach(function(btn){
+            btn.innerHTML = 'Перейти в чат';
+        });
+        document.querySelectorAll('.btn.btn-sm.btn-primary.pull-right.view[title="Просмотреть"], .btn.btn-sm.btn-primary.pull-right.view[title="View"]').forEach(function(btn){
+            btn.innerHTML = 'Перейти в чат';
+        });
+    });
+</script>
+@parent
 @endsection
