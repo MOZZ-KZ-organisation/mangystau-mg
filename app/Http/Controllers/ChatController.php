@@ -28,7 +28,7 @@ class ChatController extends Controller
             [
                 'title' => 'Новости',
                 'unread' => $unreadNewsCount,
-                'last_message_preview' => $latestNews?->title,
+                'last_message_preview' => $latestNews?->body,
                 'last_message_date' => $this->humanTime($latestNews?->created_at)
             ],
             [
