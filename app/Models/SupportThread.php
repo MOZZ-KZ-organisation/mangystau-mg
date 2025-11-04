@@ -13,6 +13,11 @@ class SupportThread extends Model
         return $this->hasMany(SupportMessage::class,'thread_id');
     }
 
+    public function lastMessage()
+    {
+        return $this->hasOne(SupportMessage::class,'thread_id')->latestOfMany();
+    }
+
     public function getLastMessageBodyAttribute()
     {
         return $this->lastMessage?->body;
