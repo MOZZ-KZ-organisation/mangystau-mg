@@ -20,7 +20,8 @@ class SupportThread extends Model
 
     public function getLastMessageBodyAttribute()
     {
-        return $this->lastMessage?->body;
+        $msg = $this->lastMessage;
+        return $msg->user->name . ': ' . $msg->body;
     }
 
     public function getLastMessageDateAttribute()
