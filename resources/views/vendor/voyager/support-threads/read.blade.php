@@ -22,7 +22,7 @@
                     @csrf
                     <div class="input-group" style="display: flex; align-items:center; gap: 10px;">
                         <input type="text" class="form-control" name="body" placeholder="Написать сообщение..." required>
-                        <span class="input-group-btn" class="width:auto;">
+                        <span class="input-group-btn" style="width:auto;">
                             <button class="btn btn-success" style="padding-left:20px; padding-right:20px">Отправить</button>
                         </span>
                     </div>
