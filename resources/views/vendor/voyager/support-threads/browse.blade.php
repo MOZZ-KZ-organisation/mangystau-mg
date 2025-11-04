@@ -1,11 +1,12 @@
 @extends('voyager::bread.browse')
 @section('content')
-@php
-    foreach ($actions as $i => $action) {
-        if ($action instanceof \TCG\Voyager\Actions\ViewAction) {
-            $actions[$i]->title = 'Перейти в чат';
-        }
-    }
-@endphp
-@parent
+    @php
+        View::composer('voyager::bread.partials.actions', function($view){
+            $action = $view->getData()['action'] ?? null;
+            if ($action instanceof \TCG\Voyager\Actions\ViewAction) {
+                $view->setPath(resource_path('views/vendor/voyager/support-threads/view-action.blade.php'));
+            }
+        });
+    @endphp
+    @parent
 @endsection
