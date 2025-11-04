@@ -1,36 +1,33 @@
 @extends('voyager::master')
 @section('content')
-    <div class="page-content read container-fluid">
-        <div class="row">
-            <div class="col-md-12">
-                <h3>Чат с пользователем: {{ $dataTypeContent->user->name ?? 'Без имени' }}</h3>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12" style="max-height:400px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:6px">
-                @foreach($dataTypeContent->messages()->orderBy('id')->get() as $msg)
-                    <div style="margin-bottom:10px; {{ $msg->user_id ? '' : 'text-align:right;' }}">
-                        <div style="display:inline-block; padding:8px 12px; background:#f3f3f3; border-radius:6px;">
-                            {{ $msg->body }}
+    <div class="page-content container" style="max-width:700px;">
+        <h3 style="margin-bottom:25px;">
+            Чат с пользователем: {{ $dataTypeContent->user->name ?? 'Без имени' }}
+        </h3>
+        <div class="panel" style="border-radius:10px;">
+            <div class="panel-body" style="padding:0; background:#fff; border-radius:10px;">
+                <div style="height:400px; overflow-y:auto; padding:15px 20px; border-bottom:1px solid #ececec;">
+                    @foreach($dataTypeContent->messages()->orderBy('id')->get() as $msg)
+                        <div style="margin-bottom:15px; display:flex; {{ $msg->user_id ? '' : 'justify-content:flex-end;' }}">
+                            <div style="max-width:70%; background:{{ $msg->user_id ? '#f3f3f3' : '#e3ffd9' }}; padding:10px 14px; border-radius:10px;">
+                                <div>{{ $msg->body }}</div>
+                                <div style="font-size:11px; color:#888; margin-top:4px; text-align:right;">
+                                    {{ $msg->created_at->format('d.m.Y H:i') }}
+                                </div>
+                            </div>
                         </div>
-                        <div style="font-size:11px; color:#888;">
-                            {{ $msg->created_at->format('d.m.Y H:i') }}
-                        </div>
+                    @endforeach
+                </div>
+                <form method="POST" action="{{ route('admin.support-threads.send', $dataTypeContent->id) }}" style="padding:15px 20px;">
+                    @csrf
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="body" placeholder="Написать сообщение..." required>
+                        <span class="input-group-btn">
+                            <button class="btn btn-success" style="padding-left:20px; padding-right:20px">Отправить</button>
+                        </span>
                     </div>
-                @endforeach
+                </form>
             </div>
         </div>
-        <br>
-        <form method="POST" action="{{ route('admin.support-threads.send', $dataTypeContent->id) }}">
-            @csrf
-            <div class="row">
-                <div class="col-md-10">
-                    <input type="text" class="form-control" name="body" placeholder="Написать сообщение..." required>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-success btn-block">Отправить</button>
-                </div>
-            </div>
-        </form>
     </div>
 @endsection
