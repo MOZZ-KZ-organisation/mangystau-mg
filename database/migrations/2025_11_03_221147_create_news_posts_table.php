@@ -10,8 +10,7 @@ return new class extends Migration
     {
         Schema::create('news_posts', function (Blueprint $t) {
             $t->id();
-            $t->string('title');
-            $t->text('body')->nullable();
+            $t->text('body');
             $t->timestamps();
         });
     }

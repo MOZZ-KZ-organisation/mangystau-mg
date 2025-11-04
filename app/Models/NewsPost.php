@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class NewsPost extends Model
 {
-    protected $fillable = ['title','body'];
+    protected $fillable = ['body'];
 
     public function reads() {
         return $this->hasMany(NewsRead::class);
