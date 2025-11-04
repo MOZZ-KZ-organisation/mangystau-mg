@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\SurveyAdminController;
 use Illuminate\Support\Facades\Route;
 
@@ -7,9 +8,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
+    Route::post('support-threads/{thread}/send', [ChatController::class, 'send'])
+        ->name('admin.support-threads.send');
 });
 
 Route::resource('surveys', SurveyAdminController::class);

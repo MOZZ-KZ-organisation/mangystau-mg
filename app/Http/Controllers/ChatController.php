@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\SupportMessageResource;
 use App\Models\NewsPost;
+use App\Models\SupportMessage;
 use App\Models\SupportThread;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,5 +76,15 @@ class ChatController extends Controller
             'body'=>$r->body,
         ]);
         return new SupportMessageResource($msg);
+    }
+
+    public function send(SendMessageRequest $request, SupportThread $thread)
+    {
+        SupportMessage::create([
+            'thread_id' => $thread->id,
+            'user_id' => auth()->id(), 
+            'body' => $request->body
+        ]);
+        return back();
     }
 }
