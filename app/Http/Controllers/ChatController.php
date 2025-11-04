@@ -60,11 +60,15 @@ class ChatController extends Controller
         ]);
     }
 
-    public function support()
+    public function support(Request $r)
     {
         $thread = $this->getThread();
+        $q = $thread->messages()->orderBy('id','desc');
+        if ($r->before_id) {
+            $q->where('id','<',$r->before_id);
+        }
         return SupportMessageResource::collection(
-            $thread->messages()->oldest()->get()
+            $q->limit(30)->get()->sortBy('id')->values()
         );
     }
 
