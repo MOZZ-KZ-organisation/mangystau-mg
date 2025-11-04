@@ -1,13 +1,13 @@
 @extends('voyager::bread.browse')
 @section('content')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('td.bread-actions a.btn.view span').forEach(function(span){
-        if (span.innerText.trim() === 'Просмотр') {
-            span.innerText = 'Перейти в чат';
+@php
+    $modifiedActions = $actions->map(function($action){
+        if ($action instanceof \TCG\Voyager\Actions\ViewAction) {
+            $action->title = 'Перейти в чат';
         }
+        return $action;
     });
-});
-</script>
+    $actions = $modifiedActions;
+@endphp
 @parent
 @endsection
