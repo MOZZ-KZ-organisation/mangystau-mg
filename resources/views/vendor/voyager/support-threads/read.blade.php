@@ -8,8 +8,16 @@
             <div class="panel-body" style="padding:0; background:#fff; border-radius:10px;">
                 <div style="height:400px; overflow-y:auto; padding:15px 20px; border-bottom:1px solid #ececec;">
                     @foreach($dataTypeContent->messages()->orderBy('id')->get() as $msg)
-                        <div style="margin-bottom:15px; display:flex; {{ $msg->user_id ? '' : 'justify-content:flex-end;' }}">
-                            <div style="max-width:70%; background:{{ $msg->user_id ? '#f3f3f3' : '#e3ffd9' }}; padding:10px 14px; border-radius:10px;">
+                        @php
+                            $isAdmin = $msg->user_id != $dataTypeContent->user_id; // вот так
+                        @endphp
+                        <div style="margin-bottom:15px; display:flex; {{ $isAdmin ? 'justify-content:flex-end;' : '' }}">
+                            <div style="
+                                max-width:70%;
+                                padding:10px 14px;
+                                border-radius:10px;
+                                background:{{ $isAdmin ? '#e3ffd9' : '#f3f3f3' }};
+                            ">
                                 <div>{{ $msg->body }}</div>
                                 <div style="font-size:11px; color:#888; margin-top:4px; text-align:right;">
                                     {{ $msg->created_at->format('d.m.Y H:i') }}
