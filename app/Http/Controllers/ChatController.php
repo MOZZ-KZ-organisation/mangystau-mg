@@ -43,7 +43,7 @@ class ChatController extends Controller
     private function humanTime($time)
     {
         if(!$time) return null;
-        $diff = $time->diffInMinutes(now());
+        $diff = (int) $time->diffInMinutes(now());
         if ($diff < 1) return 'Только что';
         if ($diff < 60) return $diff.' мин назад';
         if ($diff < 120) return '1 час назад';
