@@ -13,6 +13,16 @@ class SupportThread extends Model
         return $this->hasMany(SupportMessage::class,'thread_id');
     }
 
+    public function getLastMessageBodyAttribute()
+    {
+        return $this->lastMessage?->body;
+    }
+
+    public function getLastMessageDateAttribute()
+    {
+        return $this->lastMessage?->created_at?->format('H:i d.m.Y');
+    }
+
     public function user(){
         return $this->belongsTo(User::class);
     }
