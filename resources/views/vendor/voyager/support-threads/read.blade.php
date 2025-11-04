@@ -20,8 +20,8 @@
                 </div>
                 <form method="POST" action="{{ route('admin.support-threads.send', $dataTypeContent->id) }}" style="padding:15px 20px;">
                     @csrf
-                    <div class="input-group">
-                        <input type="text" class="form-control" name="body" placeholder="Написать сообщение..." required style="display: flex; align-items:center; gap: 10px;">
+                    <div class="input-group" style="display: flex; align-items:center; gap: 10px;">
+                        <input type="text" class="form-control" name="body" placeholder="Написать сообщение..." required>
                         <span class="input-group-btn" class="width:auto;">
                             <button class="btn btn-success" style="padding-left:20px; padding-right:20px">Отправить</button>
                         </span>
