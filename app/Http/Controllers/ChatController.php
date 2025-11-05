@@ -63,6 +63,10 @@ class ChatController extends Controller
     public function support(Request $r)
     {
         $thread = $this->getThread();
+        $thread->messages()
+            ->whereNull('read_at')
+            ->where('user_id','!=',Auth::id())
+            ->update(['read_at'=>now()]);
         $q = $thread->messages()->orderBy('id','desc');
         if ($r->before_id) {
             $q->where('id','<',$r->before_id);
