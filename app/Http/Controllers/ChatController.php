@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SendMessageRequest;
+use App\Http\Resources\NewsMessageResource;
 use App\Http\Resources\SupportMessageResource;
 use App\Models\NewsPost;
+use App\Models\NewsRead;
 use App\Models\SupportMessage;
 use App\Models\SupportThread;
 use Illuminate\Http\Request;
@@ -74,6 +76,27 @@ class ChatController extends Controller
         return SupportMessageResource::collection(
             $q->limit(30)->get()->sortBy('id')->values()
         );
+    }
+
+    public function news(Request $r)
+    {
+        $user = Auth::user();
+        $unreadIds = NewsPost::whereDoesntHave('reads', function($q) use ($user){
+                $q->where('user_id',$user->id);
+            })
+            ->pluck('id');
+        foreach ($unreadIds as $id) {
+            NewsRead::firstOrCreate([
+                'news_post_id' => $id,
+                'user_id' => $user->id,
+            ]);
+        }
+        $q = NewsPost::orderBy('id','desc');
+        if ($r->before_id) {
+            $q->where('id','<',$r->before_id);
+        }
+        $items = $q->limit(30)->get()->sortBy('id')->values();
+        return NewsMessageResource::collection($items);
     }
 
     public function storeSupport(SendMessageRequest $r)
