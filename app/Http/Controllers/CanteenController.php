@@ -12,20 +12,25 @@ class CanteenController extends Controller
 {
     public function index()
     {
-        $dates = CanteenMeal::whereDate('date', '>=', today())
+        // Берем все CanteenMeal начиная с today, сортируем по дате
+        $meals = CanteenMeal::with('items')
+            ->whereDate('date', '>=', today())
             ->orderBy('date')
+            ->orderBy('type')
             ->get()
-            ->groupBy(fn($meal) => $meal->date->format('Y-m-d'))
-            ->map(fn($d) => \Carbon\Carbon::parse($d));
+            ->groupBy(fn($meal) => $meal->date->format('Y-m-d')); // группируем по дате
+
         $page = request()->get('page', 1);
         $perPage = 1;
-        $paginatedDates = new \Illuminate\Pagination\LengthAwarePaginator(
-            $dates->forPage($page, $perPage),
-            $dates->count(),
+
+        $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
+            $meals->slice(($page - 1) * $perPage, $perPage),
+            $meals->count(),
             $perPage,
             $page,
             ['path' => request()->url(), 'query' => request()->query()]
         );
-        return CanteenDayResource::collection($paginatedDates);
+
+        return CanteenDayResource::collection($paginated);
     }
 }

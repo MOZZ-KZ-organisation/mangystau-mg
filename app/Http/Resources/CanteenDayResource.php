@@ -15,22 +15,20 @@ class CanteenDayResource extends JsonResource
             'lunch'     => 'Обед',
             'dinner'    => 'Ужин',
         ];
+
+        $date = $this->first()->date->format('d.m.Y');
+
         return [
-            'date' => $this->date->format('d.m.Y'),
-            'meals' => CanteenMeal::where('date', $this->date)
-                ->orderBy('type')
-                ->get()
-                ->map(function($meal) use ($typeMap) {
-                    return [
-                        'type' => $typeMap[$meal->type] ?? $meal->type,
-                        'items' => $meal->items->map(function($i) {
-                            return [
-                                'title' => $i->title,
-                                'weight' => $i->weight,
-                            ];
-                        }),
-                    ];
-                }),
+            'date' => $date,
+            'meals' => $this->map(function($meal) use ($typeMap) {
+                return [
+                    'type' => $typeMap[$meal->type] ?? $meal->type,
+                    'items' => $meal->items->map(fn($i) => [
+                        'title' => $i->title,
+                        'weight' => $i->weight,
+                    ]),
+                ];
+            }),
         ];
     }
 }
