@@ -6,10 +6,9 @@
     $isRead = Str::contains(Route::currentRouteName(), ['show', 'read']);
     $isEditOrAdd = Str::contains(Route::currentRouteName(), ['edit', 'create']);
     $item = $data ?? $dataTypeContent ?? null;
-    $currentMealId =
-        old('canteen_meal_id') ??
-        request('canteen_meal_id') ??
-        ($item->canteen_meal_id ?? null);
+    $currentMealId = old('canteen_meal_id') 
+        ?? request('canteen_meal_id') 
+        ?? ($item->canteen_meal_id ?? null);
     $currentMeal = $currentMealId ? CanteenMeal::find($currentMealId) : null;
 @endphp
 @if($isBrowse || $isRead)
@@ -20,7 +19,7 @@
         <option value="">Выберите прием пищи</option>
         @foreach($meals as $meal)
             <option value="{{ $meal->id }}" {{ $meal->id == $currentMealId ? 'selected' : '' }}>
-                {{ $meal->meal_info }}
+                {{ $meal->meal_info ?? '—' }}
             </option>
         @endforeach
     </select>
