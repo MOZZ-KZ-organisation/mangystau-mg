@@ -17,7 +17,7 @@ class GalleryResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'media' => $media,
-            'published_at' => $this->published_at,
+            'published_at' => $this->published_at?->format('H:i d.m.y'),
             'tags' => $this->tags,
         ];
     }
