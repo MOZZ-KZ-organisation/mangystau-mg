@@ -12,9 +12,19 @@ class CanteenController extends Controller
 {
     public function index()
     {
-        $dates = CanteenMeal::whereDate('date','>=',today())
+        $dates = CanteenMeal::whereDate('date', '>=', today())
             ->orderBy('date')
-            ->paginate(1);
-        return CanteenDayResource::collection($dates);
+            ->distinct('date')         
+            ->pluck('date');           
+        $page = request()->get('page', 1);
+        $perPage = 1; 
+        $paginatedDates = new \Illuminate\Pagination\LengthAwarePaginator(
+            $dates->forPage($page, $perPage),
+            $dates->count(),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+        return CanteenDayResource::collection($paginatedDates);
     }
 }
