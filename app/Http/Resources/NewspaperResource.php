@@ -11,7 +11,7 @@ class NewspaperResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'cover' => $this->cover_url,
+            'cover' => $this->cover_image,
         ];
     }
 }
