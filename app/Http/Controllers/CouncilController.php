@@ -12,7 +12,7 @@ class CouncilController extends Controller
 {
     public function members()
     {
-        $members = CouncilMember::with('user.subdivision')->all();
+        $members = CouncilMember::with('user.subdivision')->get();
         return CouncilMemberResource::collection($members);
     }
 
