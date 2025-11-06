@@ -31,4 +31,14 @@ class JobVacancy extends Model
     {
         $this->increment('views_count');
     }
+
+    public function getEmploymentTypeRuAttribute()
+    {
+        return [
+            'full_time' => 'Полная занятость',
+            'part_time' => 'Частичная занятость',
+            'contract' => 'Контракт',
+            'internship' => 'Стажировка',
+        ][$this->employment_type] ?? $this->employment_type;
+    }
 }

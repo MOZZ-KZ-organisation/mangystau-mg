@@ -13,7 +13,7 @@ class JobVacancyDetailsResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'salary' => $this->salary ? number_format($this->salary, 0, '', ' ') . ' ₸' : null,
-            'employment_type' => $this->employment_type,
+            'employment_type' => $this->employment_type_ru,
             'schedule' => $this->schedule,
             'work_hours' => $this->work_hours,
             'payment_frequency' => $this->payment_frequency,
