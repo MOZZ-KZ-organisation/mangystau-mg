@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->date('date'); // дата меню
             $table->enum('type', ['breakfast', 'lunch', 'dinner']);
+            $table->string('meal_info')->nullable();
             $table->timestamps();
         });
     }
