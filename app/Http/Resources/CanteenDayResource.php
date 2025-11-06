@@ -10,18 +10,27 @@ class CanteenDayResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $typeMap = [
+            'breakfast' => 'Завтрак',
+            'lunch'     => 'Обед',
+            'dinner'    => 'Ужин',
+        ];
         return [
             'date' => $this->date->format('d.m.Y'),
-            'meals' => CanteenMeal::where('date',$this->date)
+            'meals' => CanteenMeal::where('date', $this->date)
                 ->orderBy('type')
                 ->get()
-                ->map(fn($meal)=>[
-                    'type'=>$meal->type,
-                    'items'=>$meal->items->map(fn($i)=>[
-                        'title'=>$i->title,
-                        'weight'=>$i->weight,
-                    ])
-                ])
+                ->map(function($meal) use ($typeMap) {
+                    return [
+                        'type' => $typeMap[$meal->type] ?? $meal->type,
+                        'items' => $meal->items->map(function($i) {
+                            return [
+                                'title' => $i->title,
+                                'weight' => $i->weight,
+                            ];
+                        }),
+                    ];
+                }),
         ];
     }
 }
