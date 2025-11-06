@@ -1,11 +1,9 @@
-@php
-    $isBrowse = Str::contains(Route::currentRouteName(), 'voyager.canteen-meals.index');
-    $isRead   = Str::contains(Route::currentRouteName(), ['voyager.canteen-meals.read','voyager.canteen-meals.show']);
-    $date     = null;
-    if($isBrowse){
-        $date = $data->date;
-    }else{
-        $date = $dataTypeContent->date;
-    }
+@php 
+    $record = $dataTypeContent ?? $data ?? null; 
 @endphp
-{{ \Carbon\Carbon::parse($date)->format('d.m.Y') }}
+@if(!empty($record))
+    {{ \Carbon\Carbon::parse($record->date)->format('d.m.Y') }}
+@else
+    <input type="date" name="{{ $row->field }}" class="form-control" 
+           value="{{ old($row->field, optional($record)->date ? $record->date->format('Y-m-d') : '') }}">
+@endif
