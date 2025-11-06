@@ -14,7 +14,7 @@
 @if($isBrowse || $isRead)
     <span>{{ $currentMeal?->meal_info ?? '—' }}</span>
 @elseif($isEditOrAdd)
-    @php($meals = CanteenMeal::orderBy('date')->orderBy('type')->get())
+    @php($meals = CanteenMeal::all())
     <select class="form-control select2" name="canteen_meal_id" id="canteen_meal_id">
         <option value="">Выберите прием пищи</option>
         @foreach($meals as $meal)
