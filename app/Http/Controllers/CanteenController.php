@@ -14,10 +14,11 @@ class CanteenController extends Controller
     {
         $dates = CanteenMeal::whereDate('date', '>=', today())
             ->orderBy('date')
-            ->distinct('date')         
-            ->pluck('date');           
+            ->get()
+            ->groupBy(fn($meal) => $meal->date->format('Y-m-d'))
+            ->map(fn($d) => \Carbon\Carbon::parse($d));
         $page = request()->get('page', 1);
-        $perPage = 1; 
+        $perPage = 1;
         $paginatedDates = new \Illuminate\Pagination\LengthAwarePaginator(
             $dates->forPage($page, $perPage),
             $dates->count(),
