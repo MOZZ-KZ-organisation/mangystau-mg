@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Imagick;
 
 class Newspaper extends Model
 {
@@ -28,26 +27,26 @@ class Newspaper extends Model
         });
     }
 
-    public function generateCoverFromPdf(): void
+    public function generateCoverFromPdf()
     {
         $pdfPath = storage_path('app/public/' . ltrim($this->pdf_file, '/'));
         $coverPath = 'newspaper_covers/' . pathinfo($this->pdf_file, PATHINFO_FILENAME) . '.jpg';
         $coverFullPath = storage_path('app/public/' . $coverPath);
         try {
-            if (!file_exists(dirname($coverFullPath))) {
-                mkdir(dirname($coverFullPath), 0755, true);
+            $parser = new Parser();
+            $pdf = $parser->parseFile($pdfPath);
+            $objects = $pdf->getObjects();
+            foreach ($objects as $object) {
+                $stream = $object->getContentStream();
+                if ($stream && isset($stream['Filter']) && str_contains($stream['Filter'], 'DCTDecode')) {
+                    file_put_contents($coverFullPath, $stream['FilteredStream'] ?? $stream['Stream']);
+                    $this->cover_image = $coverPath;
+                    $this->saveQuietly();
+                    return;
+                }
             }
-            $imagick = new Imagick();
-            $imagick->setResolution(150, 150);
-            $imagick->readImage($pdfPath . '[0]');
-            $imagick->setImageFormat('jpeg');
-            $imagick->writeImage($coverFullPath);
-            $imagick->clear();
-            $imagick->destroy();
-            $this->cover_image = $coverPath;
-            $this->saveQuietly();
         } catch (\Throwable $e) {
-            \Log::error('Ошибка генерации обложки PDF: ' . $e->getMessage());
+            \Log::error('Ошибка cover PDF: ' . $e->getMessage());
         }
     }
 }
