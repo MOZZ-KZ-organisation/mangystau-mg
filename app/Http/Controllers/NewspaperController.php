@@ -24,10 +24,16 @@ class NewspaperController extends Controller
     public function download($id)
     {
         $newspaper = Newspaper::findOrFail($id);
-        $path = storage_path('app/public/' . ltrim($newspaper->pdf_file, '/'));
+        $arr = json_decode($newspaper->pdf_file, true);
+        $file = $arr[0]['download_link'] ?? null;
+        if (!$file) {
+            return response()->json(['error' => 'File not found'], 404);
+        }
+        $path = storage_path('app/public/' . ltrim($file, '/'));
         if (!file_exists($path)) {
             return response()->json(['error' => 'File not found'], 404);
         }
-        return response()->download($path, 'gazeta.pdf');
+        $filename = $newspaper->title ? ($newspaper->title.'.pdf') : 'gazeta.pdf';
+        return response()->download($path, $filename);
     }
 }
