@@ -1,0 +1,1 @@
+{{ \Carbon\Carbon::parse($dataTypeContent->date)->format('d.m.Y') }}
