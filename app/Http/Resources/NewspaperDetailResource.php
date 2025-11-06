@@ -11,8 +11,7 @@ class NewspaperDetailResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'pdf_url' => $this->pdf_url,
-            'published_at' => optional($this->published_at)->toDateTimeString(),
+            'pdf_file' => $this->pdf_file
         ];
     }
 }

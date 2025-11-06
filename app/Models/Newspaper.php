@@ -12,12 +12,7 @@ class Newspaper extends Model
 
     protected $fillable = [
         'pdf_file',
-        'cover_image',
-        'published_at',
-    ];
-
-    protected $casts = [
-        'published_at' => 'datetime',
+        'cover_image'
     ];
 
     protected static function boot()

@@ -11,8 +11,7 @@ return new class extends Migration
         Schema::create('newspapers', function (Blueprint $table) {
             $table->id();
             $table->string('cover_image')->nullable(); 
-            $table->string('pdf_file')->nullable(); 
-            $table->timestamp('published_at')->nullable();
+            $table->string('pdf_file')->nullable();
             $table->timestamps();
         });
     }
