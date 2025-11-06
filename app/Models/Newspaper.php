@@ -41,12 +41,13 @@ class Newspaper extends Model
             $pdf = $parser->parseFile($pdfPath);
             $objects = $pdf->getObjects();
             foreach ($objects as $object) {
-                $stream = $object->getContentStream();
-                if ($stream && isset($stream['Filter']) && str_contains($stream['Filter'], 'DCTDecode')) {
+                $details = $object->getDetails();
+                if (isset($details['Subtype']) && $details['Subtype'] == 'Image') {
+                    $stream = $object->getContent();
                     if (!file_exists(dirname($coverFullPath))) {
                         mkdir(dirname($coverFullPath), 0755, true);
                     }
-                    file_put_contents($coverFullPath, $stream['FilteredStream'] ?? $stream['Stream']);
+                    file_put_contents($coverFullPath, $stream);
                     $this->cover_image = $coverPath;
                     $this->saveQuietly();
                     return;
