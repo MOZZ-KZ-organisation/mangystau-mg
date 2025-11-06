@@ -11,7 +11,7 @@ class NewspaperController extends Controller
 {
     public function index()
     {
-        $newspapers = Newspaper::all()->paginate(10);
+        $newspapers = Newspaper::paginate(10);
         return NewspaperResource::collection($newspapers);
     }
 
