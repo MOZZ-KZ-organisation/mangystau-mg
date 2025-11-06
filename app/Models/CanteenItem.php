@@ -13,4 +13,9 @@ class CanteenItem extends Model
     {
         return $this->belongsTo(CanteenMeal::class, 'canteen_meal_id');
     }
+
+    public function scopeForMeal($query, $mealId)
+    {
+        return $query->where('canteen_meal_id', $mealId);
+    }
 }
