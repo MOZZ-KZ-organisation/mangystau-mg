@@ -30,16 +30,22 @@ class Newspaper extends Model
 
     public function generateCoverFromPdf()
     {
-        $pdfPath = storage_path('app/public/' . ltrim($this->pdf_file, '/'));
-        $coverPath = 'newspaper_covers/' . pathinfo($this->pdf_file, PATHINFO_FILENAME) . '.jpg';
-        $coverFullPath = storage_path('app/public/' . $coverPath);
         try {
+            $arr = json_decode($this->pdf_file, true);
+            $file = $arr[0]['download_link'] ?? null;
+            if (!$file) return;
+            $pdfPath = storage_path('app/public/' . ltrim($file, '/'));
+            $coverPath = 'newspaper_covers/' . pathinfo($file, PATHINFO_FILENAME) . '.jpg';
+            $coverFullPath = storage_path('app/public/' . $coverPath);
             $parser = new Parser();
             $pdf = $parser->parseFile($pdfPath);
             $objects = $pdf->getObjects();
             foreach ($objects as $object) {
                 $stream = $object->getContentStream();
                 if ($stream && isset($stream['Filter']) && str_contains($stream['Filter'], 'DCTDecode')) {
+                    if (!file_exists(dirname($coverFullPath))) {
+                        mkdir(dirname($coverFullPath), 0755, true);
+                    }
                     file_put_contents($coverFullPath, $stream['FilteredStream'] ?? $stream['Stream']);
                     $this->cover_image = $coverPath;
                     $this->saveQuietly();
