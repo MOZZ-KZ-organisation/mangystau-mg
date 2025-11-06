@@ -1,12 +1,10 @@
 @php
-    $record = $dataTypeContent ?? $data ?? null;
+    $isBrowse = Str::contains(Route::currentRouteName(), 'voyager.canteen-meals.index');
     $date = null;
-    if($record) {
-        if(is_array($record) || $record instanceof \Illuminate\Support\Collection || $record instanceof \stdClass){
-            $date = $record->date ?? ($record['date'] ?? null);
-        } else {
-            $date = $record->date;
-        }
+    if($isBrowse){
+        $date = $data->date ?? null;
+    } else {
+        $date = $dataTypeContent->date ?? null;
     }
 @endphp
 @if(request()->routeIs('voyager.canteen-meals.edit') || request()->routeIs('voyager.canteen-meals.create'))
