@@ -9,14 +9,16 @@ class GalleryResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $media = collect(json_decode($this->media_url, true))
-            ->map(fn($file) => url('storage/' . ltrim($file['download_link'], '/')))
-            ->values();
+        $mediaArray = json_decode($this->media_url, true);
+        $mediaUrl = null;
+        if (!empty($mediaArray) && isset($mediaArray[0]['download_link'])) {
+            $mediaUrl = url('storage/' . ltrim($mediaArray[0]['download_link'], '/'));
+        }
         return [
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
-            'media' => $media,
+            'media_url' => $mediaUrl,
             'published_at' => $this->published_at?->format('H:i d.m.y'),
             'tags' => $this->tags,
         ];
