@@ -74,28 +74,24 @@ class NewsController extends Controller
         return response()->json(null, 204);
     }
 
-    public function like($id)
-    {
-        $news = News::findOrFail($id);
-        $user = auth()->user();
-        if ($news->likes()->where('user_id', $user->id)->exists()) {
-            return response()->json(['message' => 'Вы уже поставили лайк.'], 400);
-        }        
-        $news->likes()->attach($user->id);
-        $news->increment('likes_count');
-        return new NewsResource($news);
-    }
-
-    public function unlike($id, Request $request)
+    public function toggleLike($id, Request $request)
     {
         $user = $request->user();
         $news = News::findOrFail($id);
-        if ($news->likes()->where('user_id', $user->id)->exists()) {
+        $exists = $news->likes()->where('user_id', $user->id)->exists();
+        if ($exists) {
             $news->likes()->detach($user->id);
-            $news->decrement('likes_count');  
-            return new NewsResource($news);
+            $news->decrement('likes_count');
+            $liked = false;
+        } else {
+            $news->likes()->attach($user->id);
+            $news->increment('likes_count');
+            $liked = true;
         }
-        return response()->json(['message' => 'Вы не ставили лайк.'], 400);
+        return response()->json([
+            'liked' => $liked,
+            'likes_count' => $news->likes_count,
+        ]);
     }
     
     public function getTags()

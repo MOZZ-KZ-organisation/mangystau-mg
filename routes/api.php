@@ -36,8 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/news', [NewsController::class, 'getNews']);
     Route::get('/news/{id}', [NewsController::class, 'show'])->name('news.show');
-    Route::post('news/{id}/like', [NewsController::class, 'like'])->name('news.like');
-    Route::post('news/{id}/unlike', [NewsController::class, 'unlike'])->name('news.unlike');
+    Route::post('news/{id}/like-toggle', [NewsController::class, 'toggleLike']);
     Route::get('tags', [NewsController::class, 'getTags']);
 
     Route::get('/chats', [ChatController::class,'index']);
