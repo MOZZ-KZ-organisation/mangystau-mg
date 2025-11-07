@@ -13,4 +13,11 @@ class SurveyQuestion extends Model
     public function options() {
         return $this->hasMany(SurveyQuestionOption::class,'survey_question_id');
     }
+
+    public function scopeForSurvey($query)
+    {
+        if (request()->has('survey_id') && $id = request('survey_id')) {
+            $query->where('survey_id', $id);
+        }
+    }
 }
