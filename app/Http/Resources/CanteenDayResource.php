@@ -17,7 +17,6 @@ class CanteenDayResource extends JsonResource
         ];
         $firstMeal = $this->first();
         return [
-            'date' => $firstMeal->date->format('d.m.Y'),
             'meals' => $this->map(function($meal) use ($typeMap) {
                 return [
                     'type' => $typeMap[$meal->type] ?? $meal->type,
