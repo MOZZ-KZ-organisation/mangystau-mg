@@ -1,57 +1,41 @@
 @php
-    $route = request()->route() ? request()->route()->getName() : '';
-    $isBrowse = \Illuminate\Support\Str::contains($route, 'voyager.surveys.index');
-    $isRead = \Illuminate\Support\Str::contains($route, ['voyager.surveys.show', 'voyager.surveys.read']);
-    $isEdit = \Illuminate\Support\Str::contains($route, 'voyager.surveys.edit');
+    use Illuminate\Support\Str;
+    $route = request()->route()?->getName();
+    $isBrowse = Str::contains($route, 'voyager.surveys.index');
+    $isRead = Str::contains($route, ['voyager.surveys.show', 'voyager.surveys.read']);
+    $isEdit = Str::contains($route, 'voyager.surveys.edit');
     $data = $data ?? $dataTypeContent ?? null;
-    $questions = is_array($data?->questions) ? $data->questions : [];
+    $questions = $data?->questions ?? collect();
 @endphp
-@if(count($questions))
-    @if($isBrowse || $isRead)
-        <ul style="padding-left:1rem; margin:0;">
+@if($questions && $questions->count())
+    @if($isBrowse)
+        @php
+            $titles = $questions->pluck('title')->toArray();
+            $titlesString = implode(', ', $titles);
+            $shortText = Str::limit($titlesString, 40);
+        @endphp
+        <a href="{{ route('voyager.survey-questions.index', ['survey_id' => $data->id]) }}"
+           style="text-decoration:none; color:#208590;">
+            <p style="margin:0;">{{ $shortText }}</p>
+        </a>
+    @elseif($isRead || $isEdit)
+        <div style="display:flex; flex-direction:column; gap:4px;">
             @foreach($questions as $question)
-                <li>{{ \Illuminate\Support\Str::limit($question, 100) }}</li>
+                <a href="{{ route('voyager.survey-questions.show', $question->id) }}"
+                   style="text-decoration:none; color:#208590;">
+                    <p style="margin:0;">{{ Str::limit($question->title, 80) }}</p>
+                </a>
             @endforeach
-        </ul>
-    @elseif($isEdit)
-        <div id="questions-wrapper">
-            @foreach($questions as $index => $question)
-                <div class="form-group mb-2">
-                    <label>Вопрос {{ $index + 1 }}</label>
-                    <input type="text" class="form-control" name="questions[]" value="{{ $question }}">
-                </div>
-            @endforeach
-            <button type="button" class="btn btn-sm btn-primary" id="add-question">Добавить вопрос</button>
         </div>
-        <script>
-            document.getElementById('add-question').addEventListener('click', function() {
-                let wrapper = document.getElementById('questions-wrapper');
-                let index = wrapper.querySelectorAll('input[name="questions[]"]').length;
-                let div = document.createElement('div');
-                div.classList.add('form-group','mb-2');
-                div.innerHTML = `<label>Вопрос ${index + 1}</label>
-                                 <input type="text" class="form-control" name="questions[]" value="">`;
-                wrapper.insertBefore(div, this);
-            });
-        </script>
     @endif
 @else
-    @if($isBrowse || $isRead)
-        <span class="text-muted">Нет вопросов</span>
-    @elseif($isEdit)
-        <div id="questions-wrapper">
-            <button type="button" class="btn btn-sm btn-primary mb-2" id="add-question">Добавить вопрос</button>
-        </div>
-        <script>
-            document.getElementById('add-question').addEventListener('click', function() {
-                let wrapper = document.getElementById('questions-wrapper');
-                let index = wrapper.querySelectorAll('input[name="questions[]"]').length;
-                let div = document.createElement('div');
-                div.classList.add('form-group','mb-2');
-                div.innerHTML = `<label>Вопрос ${index + 1}</label>
-                                 <input type="text" class="form-control" name="questions[]" value="">`;
-                wrapper.insertBefore(div, this);
-            });
-        </script>
-    @endif
+    <span class="text-muted">Нет вопросов</span>
+@endif
+@if(($isRead || $isBrowse || $isEdit) && $data)
+    <div style="margin-top:8px;">
+        <a href="{{ route('voyager.survey-questions.create', ['survey_id' => $data->id]) }}"
+           class="btn btn-sm btn-success">
+            Добавить вопрос
+        </a>
+    </div>
 @endif
