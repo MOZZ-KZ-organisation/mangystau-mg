@@ -9,6 +9,7 @@ use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\JobVacancyController;
+use App\Http\Controllers\MedicalServiceController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
@@ -73,4 +74,9 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('/canteen/menus', [CanteenController::class, 'index']);
+
+    Route::get('/social-services', [MedicalServiceController::class, 'index']);
+    Route::get('/social-services/{id}', [MedicalServiceController::class, 'show']);
+    Route::get('/social-services/contact', [MedicalServiceController::class, 'contacts']);
+    Route::post('/social-services/appointment', [MedicalServiceController::class, 'storeAppointment']);
 });
