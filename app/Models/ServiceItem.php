@@ -13,4 +13,12 @@ class ServiceItem extends Model
     { 
         return $this->belongsTo(MedicalService::class); 
     }
+
+    protected static function booted()
+    {
+        static::creating(function ($item) {    
+            $existingService = MedicalService::first();
+            $item->medical_service_id = $existingService->id;
+        });
+    }
 }
