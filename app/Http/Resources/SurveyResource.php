@@ -14,7 +14,6 @@ class SurveyResource extends JsonResource {
             'questions'=>$this->questions->map(fn($q)=>[
                 'id'=>$q->id,
                 'text'=>$q->text,
-                'type'=>$q->type,
                 'options'=>$q->options->map(fn($o)=>[
                     'id'=>$o->id,'text'=>$o->text
                 ])
