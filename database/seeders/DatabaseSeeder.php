@@ -118,17 +118,11 @@ class DatabaseSeeder extends Seeder
         $q2 = SurveyQuestion::create([
             'survey_id' => $survey->id,
             'text' => 'Какие виды активности вы делаете регулярно?',
-            'type' => 'multiple',
         ]);
         SurveyQuestionOption::insert([
             ['survey_question_id'=>$q2->id,'text'=>'Хожу пешком'],
             ['survey_question_id'=>$q2->id,'text'=>'Плавание'],
             ['survey_question_id'=>$q2->id,'text'=>'Ничего'],
-        ]);
-        SurveyQuestion::create([
-            'survey_id' => $survey->id,
-            'text' => 'Сколько часов в неделю вы занимаетесь физической активностью?',
-            'type' => 'rating',
         ]);
     }
 }
