@@ -1,17 +1,16 @@
 @php
-    use Illuminate\Support\Str;
-    $route = request()->route()?->getName();
-    $isBrowse = Str::contains($route, 'voyager.surveys.index');
-    $isRead = Str::contains($route, ['voyager.surveys.show', 'voyager.surveys.read']);
-    $isEdit = Str::contains($route, 'voyager.surveys.edit');
+    $route = request()->route() ? request()->route()->getName() : '';
+    $isBrowse = \Illuminate\Support\Str::contains($route, 'voyager.surveys.index');
+    $isRead = \Illuminate\Support\Str::contains($route, ['voyager.surveys.show', 'voyager.surveys.read']);
+    $isEdit = \Illuminate\Support\Str::contains($route, 'voyager.surveys.edit');
     $data = $data ?? $dataTypeContent ?? null;
-    $questions = $data?->questions ?? [];
+    $questions = is_array($data?->questions) ? $data->questions : [];
 @endphp
-@if($questions && count($questions))
+@if(count($questions))
     @if($isBrowse || $isRead)
         <ul style="padding-left:1rem; margin:0;">
             @foreach($questions as $question)
-                <li>{{ Str::limit($question, 100) }}</li>
+                <li>{{ \Illuminate\Support\Str::limit($question, 100) }}</li>
             @endforeach
         </ul>
     @elseif($isEdit)
@@ -43,7 +42,6 @@
         <div id="questions-wrapper">
             <button type="button" class="btn btn-sm btn-primary mb-2" id="add-question">Добавить вопрос</button>
         </div>
-
         <script>
             document.getElementById('add-question').addEventListener('click', function() {
                 let wrapper = document.getElementById('questions-wrapper');
