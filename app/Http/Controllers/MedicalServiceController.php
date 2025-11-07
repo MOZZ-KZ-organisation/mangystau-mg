@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AppointmentRequest;
 use App\Http\Resources\AppointmentResource;
 use App\Http\Resources\MedicalServiceResource;
 use App\Models\Appointment;
 use App\Models\MedicalService;
-use Illuminate\Http\Request;
 
 class MedicalServiceController extends Controller
 {
@@ -16,7 +16,7 @@ class MedicalServiceController extends Controller
         return new MedicalServiceResource($service);
     }
 
-    public function storeAppointment(Request $request)
+    public function storeAppointment(AppointmentRequest $request)
     {
         $appointment = Appointment::create($request->validated());
         return new AppointmentResource($appointment);
