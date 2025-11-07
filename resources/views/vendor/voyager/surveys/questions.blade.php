@@ -7,27 +7,17 @@
     $data = $data ?? $dataTypeContent ?? null;
     $questions = $data?->questions ?? collect();
 @endphp
-@if($questions && $questions->count())
+@if($questions->count())
     @if($isBrowse)
-        <div style="display:flex; flex-direction:column; gap:6px;">
-            @foreach($questions as $question)
-                <div>
-                    <a href="{{ route('voyager.survey-questions.show', $question->id) }}"
-                       style="text-decoration:none; color:#208590; font-weight:500;">
-                        {{ $question->text }}
-                    </a>
-                    @if($question->options && $question->options->count())
-                        <ul style="padding-left:1.2rem; margin:4px 0 0 0;">
-                            @foreach($question->options as $option)
-                                <li>{{ $option->text }}</li>
-                            @endforeach
-                        </ul>
-                    @else
-                        <span class="text-muted" style="font-size:12px;">Нет вариантов</span>
-                    @endif
-                </div>
-            @endforeach
-        </div>
+        @php
+            $titles = $questions->pluck('text')->toArray();
+            $titlesString = implode(', ', $titles);
+            $shortText = Str::limit($titlesString, 40);
+        @endphp
+        <a href="{{ route('voyager.survey-questions.index', ['survey_id' => $data->id]) }}"
+           style="text-decoration:none; color:#208590;">
+            <p style="margin:0;">{{ $shortText }}</p>
+        </a>
     @elseif($isRead || $isEdit)
         <div style="display:flex; flex-direction:column; gap:10px;">
             @foreach($questions as $question)
