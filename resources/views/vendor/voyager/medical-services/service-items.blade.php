@@ -30,7 +30,7 @@
 @endif
 @if(($isRead || $isBrowse || $isEdit) && $data)
     <div style="margin-top:8px;">
-        <a href="{{ route('voyager.service-items.create', ['medical_service_id' => $data->id]) }}"
+        <a href="{{ route('voyager.service-items.create') }}"
            class="btn btn-sm btn-success">
             Добавить услугу
         </a>

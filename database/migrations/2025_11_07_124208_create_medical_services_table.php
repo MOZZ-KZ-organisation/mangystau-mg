@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('location')->nullable();
             $table->string('schedule')->nullable();
             $table->string('phone')->nullable();
+            $table->string('whatsapp')->nullable();
             $table->timestamps();
         });
     }
