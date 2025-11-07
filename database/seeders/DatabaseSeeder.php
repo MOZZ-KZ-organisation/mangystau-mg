@@ -108,8 +108,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $q1 = SurveyQuestion::create([
             'survey_id' => $survey->id,
-            'text' => 'Как вы оцениваете своё текущее состояние здоровья?',
-            'type' => 'single',
+            'text' => 'Как вы оцениваете своё текущее состояние здоровья?'
         ]);
         SurveyQuestionOption::insert([
             ['survey_question_id'=>$q1->id,'text'=>'Отличное'],

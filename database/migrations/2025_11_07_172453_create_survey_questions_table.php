@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('survey_id')->constrained()->cascadeOnDelete();
             $table->text('text');
-            $table->enum('type', ['single','multiple','text','rating']);
             $table->timestamps();
         });
     }

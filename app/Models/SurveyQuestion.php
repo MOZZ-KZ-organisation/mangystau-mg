@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class SurveyQuestion extends Model
 {
     use HasFactory;
-    protected $fillable=['survey_id','text','type'];
+    protected $fillable=['survey_id','text'];
 
     public function options() {
         return $this->hasMany(SurveyQuestionOption::class,'survey_question_id');
