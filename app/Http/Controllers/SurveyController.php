@@ -9,6 +9,12 @@ use App\Models\SurveyAnswer;
 
 class SurveyController extends Controller
 {
+    public function index()
+    {
+        $surveys = Survey::withCount('questions')->get();
+        return SurveyResource::collection($surveys);
+    }
+
     public function show($id){
         $survey = Survey::with('questions.options')->findOrFail($id);
         return new SurveyResource($survey);
