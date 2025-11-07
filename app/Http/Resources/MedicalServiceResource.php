@@ -15,8 +15,10 @@ class MedicalServiceResource extends JsonResource
             'description' => $this->description,
             'location' => $this->location,
             'schedule' => $this->schedule,
-            'phone' => $this->phone,
-            'whatsapp' => $this->whatsapp,
+            'contacts' => [
+                'phone' => $this->phone,
+                'whatsapp' => $this->whatsapp,
+            ],
             'services_list' => ServiceItemResource::collection($this->whenLoaded('servicesList')),
         ];
     }

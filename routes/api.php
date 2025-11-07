@@ -77,6 +77,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/social-services', [MedicalServiceController::class, 'index']);
     // Route::get('/social-services/{id}', [MedicalServiceController::class, 'show']);
-    Route::get('/social-services/contact', [MedicalServiceController::class, 'contacts']);
+    // Route::get('/social-services/contact', [MedicalServiceController::class, 'contacts']);
     Route::post('/social-services/appointment', [MedicalServiceController::class, 'storeAppointment']);
 });

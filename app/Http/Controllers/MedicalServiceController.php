@@ -16,15 +16,6 @@ class MedicalServiceController extends Controller
         return new MedicalServiceResource($service);
     }
 
-    public function contacts()
-    {
-        $contacts = [
-            ['type' => 'WhatsApp', 'value' => '+7 7292 55 55 55'],
-            ['type' => 'Phone', 'value' => '+7 7292 55 55 55'],
-        ];
-        return response()->json($contacts);
-    }
-
     public function storeAppointment(Request $request)
     {
         $appointment = Appointment::create($request->validated());
