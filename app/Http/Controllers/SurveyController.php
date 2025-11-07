@@ -2,47 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SurveyRequest;
-use App\Http\Requests\SurveyResultRequest;
+use App\Http\Requests\StoreSurveyAnswerRequest;
 use App\Http\Resources\SurveyResource;
-use App\Http\Resources\SurveyResultResource;
 use App\Models\Survey;
-use App\Models\SurveyResult;
-use Illuminate\Http\Request;
+use App\Models\SurveyAnswer;
 
 class SurveyController extends Controller
 {
-    public function store(SurveyRequest $request)
-    {
-        $survey = Survey::create($request->validated());
+    public function show($id){
+        $survey = Survey::with('questions.options')->findOrFail($id);
         return new SurveyResource($survey);
     }
 
-    public function index()
-    {
-        $surveys = Survey::all();
-        return SurveyResource::collection($surveys);
-    }
-
-    public function show(Survey $survey)
-    {
-        return new SurveyResource($survey);
-    }
-
-    public function storeResult(SurveyResultRequest $request)
-    {
-        $result = SurveyResult::create($request->validated());
-        return new SurveyResultResource($result);
-    }
-
-    public function indexResults(Survey $survey)
-    {
-        $results = $survey->results;
-        return SurveyResultResource::collection($results);
-    }
-
-    public function showResults(SurveyResult $result)
-    {
-        return new SurveyResultResource($result);
+    public function storeAnswers(StoreSurveyAnswerRequest $request){
+        foreach($request->answers as $a){
+            SurveyAnswer::create([
+                'survey_id'=>$request->survey_id,
+                'question_id'=>$a['question_id'],
+                'option_id'=>$a['option_id'] ?? null,
+                'text_answer'=>$a['text_answer'] ?? null,
+                'rating_answer'=>$a['rating_answer'] ?? null,
+                'user_id'=>auth()->id() ?? null,
+            ]);
+        }
+        return response()->json(['status'=>'ok']);
     }
 }

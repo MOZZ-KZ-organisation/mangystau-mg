@@ -46,9 +46,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/support/message',[ChatController::class,'storeSupport']);
     Route::get('/notifications', [NotificationController::class, 'index']);
 
-    Route::get('/surveys', [SurveyController::class, 'index']);
-    Route::get('/surveys/{survey}', [SurveyController::class, 'show']);
-    Route::post('/survey-results', [SurveyController::class, 'storeResult']);
+    Route::get('/surveys/{id}', [SurveyController::class,'show']);
+    Route::post('/surveys/answers', [SurveyController::class,'storeAnswers']);
     Route::get('/documents', [DocumentController::class, 'index']); 
 
     Route::get('/gallery', [GalleryController::class, 'index']);

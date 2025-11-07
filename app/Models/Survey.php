@@ -8,15 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class Survey extends Model
 {
     use HasFactory;
-    protected $fillable = ['title', 'questions', 'images'];
+    protected $fillable=['title','description'];
 
-    protected $casts = [
-        'questions' => 'array',
-        'images' => 'array',
-    ];
-
-    public function results()
-    {
-        return $this->hasMany(SurveyResult::class);
+    public function questions() {
+        return $this->hasMany(SurveyQuestion::class);
     }
 }
