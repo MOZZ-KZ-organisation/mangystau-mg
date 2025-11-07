@@ -12,14 +12,8 @@ class MedicalServiceController extends Controller
 {
     public function index()
     {
-        $services = MedicalService::with('servicesList')->get();
+        $service = MedicalService::with('servicesList')->first();
         return MedicalServiceResource::collection($services);
-    }
-
-    public function show($id)
-    {
-        $service = MedicalService::with('servicesList')->findOrFail($id);
-        return new MedicalServiceResource($service);
     }
 
     public function contacts()
