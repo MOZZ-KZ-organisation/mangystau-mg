@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSurveyAnswerRequest;
 use App\Http\Resources\SurveyResource;
+use App\Http\Resources\SurveyDatailsResource;
 use App\Models\Survey;
 use App\Models\SurveyAnswer;
 
@@ -17,7 +18,7 @@ class SurveyController extends Controller
 
     public function show($id){
         $survey = Survey::with('questions.options')->findOrFail($id);
-        return new SurveyResource($survey);
+        return new SurveyDatailsResource($survey);
     }
 
     public function storeAnswers(StoreSurveyAnswerRequest $request){

@@ -103,8 +103,7 @@ class DatabaseSeeder extends Seeder
         //     'available' => false,
         // ]);
         $survey = Survey::create([
-            'title' => 'Опрос о здоровье сотрудников',
-            'description' => 'Пожалуйста ответьте на несколько вопросов о Вашем здоровье и привычках',
+            'title' => 'Опрос о здоровье сотрудников'
         ]);
         $q1 = SurveyQuestion::create([
             'survey_id' => $survey->id,
