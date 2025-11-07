@@ -10,6 +10,8 @@ use App\Models\ServiceItem;
 use App\Models\SportType;
 use App\Models\Subdivision;
 use App\Models\Survey;
+use App\Models\SurveyQuestion;
+use App\Models\SurveyQuestionOption;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -100,17 +102,34 @@ class DatabaseSeeder extends Seeder
         //     'description' => 'Анализы, ЭКГ, давление...',
         //     'available' => false,
         // ]);
-        Survey::create([
-            'title' => 'Опрос по здоровью сотрудников',
-            'questions' => [
-                'Как вы оцениваете своё общее здоровье?',
-                'Как часто вы посещаете врача?',
-                'Сколько часов в неделю вы занимаетесь спортом?',
-            ],
-            'images' => [
-                'https://example.com/images/health1.jpg',
-                'https://example.com/images/health2.jpg',
-            ],
+        $survey = Survey::create([
+            'title' => 'Опрос о здоровье сотрудников',
+            'description' => 'Пожалуйста ответьте на несколько вопросов о Вашем здоровье и привычках',
+        ]);
+        $q1 = SurveyQuestion::create([
+            'survey_id' => $survey->id,
+            'text' => 'Как вы оцениваете своё текущее состояние здоровья?',
+            'type' => 'single',
+        ]);
+        SurveyQuestionOption::insert([
+            ['survey_question_id'=>$q1->id,'text'=>'Отличное'],
+            ['survey_question_id'=>$q1->id,'text'=>'Удовлетворительное'],
+            ['survey_question_id'=>$q1->id,'text'=>'Плохое'],
+        ]);
+        $q2 = SurveyQuestion::create([
+            'survey_id' => $survey->id,
+            'text' => 'Какие виды активности вы делаете регулярно?',
+            'type' => 'multiple',
+        ]);
+        SurveyQuestionOption::insert([
+            ['survey_question_id'=>$q2->id,'text'=>'Хожу пешком'],
+            ['survey_question_id'=>$q2->id,'text'=>'Плавание'],
+            ['survey_question_id'=>$q2->id,'text'=>'Ничего'],
+        ]);
+        SurveyQuestion::create([
+            'survey_id' => $survey->id,
+            'text' => 'Сколько часов в неделю вы занимаетесь физической активностью?',
+            'type' => 'rating',
         ]);
     }
 }
