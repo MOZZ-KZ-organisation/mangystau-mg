@@ -14,8 +14,6 @@ return new class extends Migration
             $table->foreignId('question_id')->constrained('survey_questions')->cascadeOnDelete();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->foreignId('option_id')->nullable()->constrained('survey_question_options')->nullOnDelete();
-            $table->string('text_answer')->nullable();
-            $table->unsignedTinyInteger('rating_answer')->nullable();
             $table->timestamps();
         });
     }

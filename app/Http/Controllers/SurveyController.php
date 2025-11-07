@@ -27,8 +27,6 @@ class SurveyController extends Controller
                 'survey_id'=>$request->survey_id,
                 'question_id'=>$a['question_id'],
                 'option_id'=>$a['option_id'] ?? null,
-                'text_answer'=>$a['text_answer'] ?? null,
-                'rating_answer'=>$a['rating_answer'] ?? null,
                 'user_id'=>auth()->id() ?? null,
             ]);
         }
