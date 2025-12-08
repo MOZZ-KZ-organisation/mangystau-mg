@@ -14,7 +14,7 @@ class AppointmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'doctor_name' => 'required|string|max:255',
+            'user_name' => 'required|string|max:255',
             'employee_number' => 'required|string|max:50',
             'child_name' => 'required|string|max:255',
             'notes' => 'nullable|string',

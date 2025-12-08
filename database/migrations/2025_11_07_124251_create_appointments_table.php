@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
-            $table->string('doctor_name');
+            $table->string('user_name');
             $table->string('employee_number');
             $table->string('child_name');
             $table->text('notes')->nullable();
