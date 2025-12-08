@@ -13,6 +13,7 @@ use App\Http\Controllers\MedicalServiceController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
@@ -79,4 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Route::get('/social-services/{id}', [MedicalServiceController::class, 'show']);
     // Route::get('/social-services/contact', [MedicalServiceController::class, 'contacts']);
     Route::post('/social-services/appointment', [MedicalServiceController::class, 'storeAppointment']);
+
+    Route::get('/posts', [PostController::class, 'index']);
+    Route::get('/posts/{id}', [PostController::class, 'show']);
 });
