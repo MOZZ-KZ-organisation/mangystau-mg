@@ -14,8 +14,7 @@ class PostListResource extends JsonResource
             'title'        => $this->title,
             'preview'      => mb_substr(strip_tags($this->body), 0, 120) . '...',
             'date'         => $this->published_at?->format('d.m.Y'),
-            'author'       => $this->author,
-            'language'     => $this->language,
+            'author'       => $this->author
         ];
     }
 }

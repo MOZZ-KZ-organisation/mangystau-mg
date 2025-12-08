@@ -14,8 +14,7 @@ class PostResource extends JsonResource
             'title'     => $this->title,
             'author'    => $this->author,
             'date'      => $this->published_at?->format('d.m.Y'),
-            'body'      => $this->body,
-            'language'  => $this->language,
+            'body'      => $this->body
         ];
     }
 }
