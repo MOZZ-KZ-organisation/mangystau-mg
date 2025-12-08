@@ -1,3 +1,6 @@
+@php
+    $dataTypeRows = $dataType->{(isset($dataTypeContent->id) ? 'editRows' : 'addRows')} ?? [];
+@endphp
 @extends('voyager::master')
 @section('content')
 <div class="page-content edit-add container-fluid">
