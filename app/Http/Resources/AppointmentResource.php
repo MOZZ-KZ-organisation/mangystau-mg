@@ -11,7 +11,7 @@ class AppointmentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'doctor_name' => $this->doctor_name,
+            'user_name' => $this->user_name,
             'employee_number' => $this->employee_number,
             'child_name' => $this->child_name,
             'notes' => $this->notes,
