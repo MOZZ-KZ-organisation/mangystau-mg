@@ -9,11 +9,9 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $lang = $request->get('lang', 'ru');
-        $posts = Post::where('language', $lang)
-            ->orderByDesc('published_at')
+        $posts = Post::orderByDesc('published_at')
             ->paginate(10);
         return PostListResource::collection($posts);
     }

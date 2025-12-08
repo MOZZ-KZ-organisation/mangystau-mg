@@ -11,25 +11,12 @@ class Post extends Model
     use HasFactory;
     protected $fillable = [
         'title',
-        'slug',
         'body',
         'author',
-        'language',
         'published_at',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
     ];
-
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::creating(function ($post) {
-            if (!$post->slug) {
-                $post->slug = Str::slug($post->title) . '-' . uniqid();
-            }
-        });
-    }
 }
