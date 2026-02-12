@@ -15,6 +15,10 @@ class SupportMessageResource extends JsonResource
             'is_mine'=> $this->user_id === auth()->id(),
             'time'=>$this->created_at->format('H:i'),
             'date'=>$this->created_at->toDateString(),
+            'media' => $this->media->map(fn($m) => [
+                'type' => $m->type,
+                'url' => url(asset('storage/'.$m->path)),
+            ]),
         ];
     }
 }

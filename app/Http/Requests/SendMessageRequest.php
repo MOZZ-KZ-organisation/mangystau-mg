@@ -15,6 +15,11 @@ class SendMessageRequest extends FormRequest
     {
         return [
             'body' => 'required|string|max:1000',
+            'media' => 'nullable|array',
+            'media.*' => 'file|max:20480|mimes:
+                jpg,jpeg,png,webp,
+                mp4,mov,qt
+            ',
         ];
     }
 }

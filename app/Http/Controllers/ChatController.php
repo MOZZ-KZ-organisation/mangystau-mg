@@ -103,10 +103,22 @@ class ChatController extends Controller
     {
         $thread = $this->getThread();
         $msg = $thread->messages()->create([
-            'user_id'=>auth()->id(),
-            'body'=>$r->body,
+            'user_id' => auth()->id(),
+            'body' => $r->body,
         ]);
-        return new SupportMessageResource($msg);
+        if ($r->hasFile('media')) {
+            foreach ($r->file('media') as $file) {
+                $type = str_starts_with($file->getMimeType(), 'video')
+                    ? 'video' : 'image';
+                $path = $file->store('support_media', 'public');
+                $msg->media()->create([
+                    'type' => $type,
+                    'path' => $path,
+                    'mime' => $file->getMimeType(),
+                ]);
+            }
+        }
+        return new SupportMessageResource($msg->load('media'));
     }
 
     public function send(SendMessageRequest $request, SupportThread $thread)
