@@ -12,7 +12,7 @@ return new class extends Migration
             $t->id();
             $t->unsignedBigInteger('thread_id');
             $t->unsignedBigInteger('user_id')->nullable();
-            $t->text('body');
+            $t->text('body')->nullable();
             $t->timestamp('read_at')->nullable();
             $t->timestamps();
         });

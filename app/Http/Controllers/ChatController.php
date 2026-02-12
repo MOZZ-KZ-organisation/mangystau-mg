@@ -104,7 +104,8 @@ class ChatController extends Controller
         $thread = $this->getThread();
         $msg = $thread->messages()->create([
             'user_id' => auth()->id(),
-            'body' => $r->body,
+            'body' => $r->filled('body')
+                ? trim($r->body) : null,
         ]);
         if ($r->hasFile('media')) {
             foreach ($r->file('media') as $file) {
