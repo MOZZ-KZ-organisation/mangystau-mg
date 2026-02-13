@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CompanyPerson extends Model
 {
+    protected $table = 'company_persons';
+
     protected $fillable = [
         'category',
         'full_name',
