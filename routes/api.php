@@ -10,6 +10,7 @@ use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\JobVacancyController;
+use App\Http\Controllers\LaborProtectionSectionController;
 use App\Http\Controllers\MedicalServiceController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
@@ -31,9 +32,6 @@ Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);
 Route::get('subdivisions', [SubdivisionController::class, 'index']);
 Route::get('/documents/{document}/download', [DocumentController::class, 'download']); 
-Route::get('/announcements', [AnnouncementController::class, 'index']);
-Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show']);
-
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     Route::get('/user/profile', [UserController::class, 'profile']);
@@ -86,4 +84,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/posts', [PostController::class, 'index']);
     Route::get('/posts/{id}', [PostController::class, 'show']);
+
+    Route::get('/announcements', [AnnouncementController::class, 'index']);
+    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show']);
+    Route::get('/labor-protection', [LaborProtectionSectionController::class, 'index']);
 });
