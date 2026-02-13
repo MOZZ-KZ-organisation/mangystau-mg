@@ -10,7 +10,7 @@ class LaborProtectionSectionController extends Controller
 {
     public function index()
     {
-        $sections = LaborProtectionSection::where('is_active', true)->get();
+        $sections = LaborProtectionSection::all();
         return LaborProtectionSectionResource::collection($sections);
     }
 }
