@@ -16,13 +16,13 @@ class Newspaper extends Model
         'cover_image'
     ];
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::saved(function ($model) {
-            $model->generateCoverFromPdf();
-        });
-    }
+    // protected static function boot()
+    // {
+    //     parent::boot();
+    //     static::saved(function ($model) {
+    //         $model->generateCoverFromPdf();
+    //     });
+    // }
 
     // public function generateCoverFromPdf()
     // {
