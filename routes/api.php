@@ -20,6 +20,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\UserBirthdayController;
 use App\Http\Controllers\UserController;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -28,6 +29,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanc
 
 Route::post('/forgot-password', [AuthController::class, 'sendCode']);
 Route::post('/verify-otp', [AuthController::class, 'verifyCode']);
+
+Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
 
 Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);
