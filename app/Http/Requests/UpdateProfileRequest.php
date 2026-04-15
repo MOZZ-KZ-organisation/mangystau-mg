@@ -19,6 +19,7 @@ class UpdateProfileRequest extends FormRequest
             'phone' => 'sometimes|string|min:10|max:15|unique:users',
             'subdivision_id' => 'sometimes|exists:subdivisions,id',
             'email' => 'sometimes|required|string|email|max:30|unique:users,email,' . $this->user()->id,
+            'birth_date' => 'sometimes|date|before:today',
         ];
     }
 }

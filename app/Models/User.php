@@ -18,6 +18,7 @@ class User extends \TCG\Voyager\Models\User
         'password',
         'role_id',
         'subdivision_id',
+        'birth_date'
     ];
 
     protected $hidden = [
@@ -28,6 +29,7 @@ class User extends \TCG\Voyager\Models\User
     protected function casts(): array
     {
         return [
+            'birth_date' => 'date',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];

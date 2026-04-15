@@ -15,6 +15,7 @@ return new class extends Migration
             $table->unsignedBigInteger('subdivision_id')->nullable();
             $table->string('email')->unique();
             $table->string('phone')->unique()->nullable();
+            $table->date('birth_date')->nullable();
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
