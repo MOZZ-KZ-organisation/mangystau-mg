@@ -14,6 +14,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'phone' => $this->phone,
             'email' => $this->email,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
             'employee_number' => $this->employee_number,
             'subdivision' => $this->subdivision->name
         ];
