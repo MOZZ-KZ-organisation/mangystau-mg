@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CouncilController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentSectionController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\LaborProtectionSectionController;
@@ -32,6 +33,8 @@ Route::post('/verify-otp', [AuthController::class, 'verifyCode']);
 
 Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
 Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
+Route::get('/social/{slug}', [DocumentSectionController::class, 'show']);
+Route::get('/about/{slug}', [DocumentSectionController::class, 'show']);
 
 Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);
