@@ -31,6 +31,7 @@ Route::post('/forgot-password', [AuthController::class, 'sendCode']);
 Route::post('/verify-otp', [AuthController::class, 'verifyCode']);
 
 Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
+Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
 
 Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);

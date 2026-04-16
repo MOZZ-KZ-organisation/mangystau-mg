@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\UserBirthdayListResource;
 use App\Http\Resources\UserBirthdayResource;
 use App\Models\User;
 use Carbon\Carbon;
@@ -12,16 +13,25 @@ class UserBirthdayController extends Controller
     public function today()
     {
         $today = Carbon::today();
-        $users = User::query()
+        $query = User::query()
             ->whereMonth('birth_date', $today->month)
-            ->whereDay('birth_date', $today->day)
-            ->take(3)->get();
-        $count = User::query()
-            ->whereMonth('birth_date', $today->month)
-            ->whereDay('birth_date', $today->day)->count();
+            ->whereDay('birth_date', $today->day);
+        $count = (clone $query)->count();
+        $users = (clone $query)->take(3)->get();
         return response()->json([
             'count' => $count,
-            'users' => UserBirthdayResource::collection($users),
+            'avatars' => UserBirthdayResource::collection($users),
         ]);
+    }
+
+    public function list()
+    {
+        $today = Carbon::today();
+        $users = User::query()
+            ->with('subdivision')
+            ->whereMonth('birth_date', $today->month)
+            ->whereDay('birth_date', $today->day)
+            ->orderBy('name')->get();
+        return UserBirthdayListResource::collection($users);
     }
 }

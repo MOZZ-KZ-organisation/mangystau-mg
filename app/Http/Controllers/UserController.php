@@ -3,13 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
-use App\Http\Resources\UserApplicationsResource;
 use App\Http\Resources\UserResource;
-use App\Models\SanatoriumApplication;
-use App\Models\SportApplication;
-use App\Models\TouristSpotApplication;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
