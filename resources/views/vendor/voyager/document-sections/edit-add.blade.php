@@ -52,7 +52,7 @@
                         <div id="documents-wrapper">
 
                             @foreach($dataTypeContent->items as $index => $item)
-                                <div class="document-item panel panel-default p-3 mb-3">
+                                <div class="document-item panel p-3 mb-3">
 
                                     <input type="hidden" name="items[{{ $index }}][id]" value="{{ $item->id }}">
 
