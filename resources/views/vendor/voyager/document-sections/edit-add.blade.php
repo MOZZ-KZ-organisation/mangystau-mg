@@ -27,6 +27,8 @@
                     <div class="panel-body">
                         <div class="form-group">
                             <label>Название раздела</label>
+                            <input type="hidden" name="title" value="{{ $dataTypeContent->title }}">
+                            <input type="hidden" name="slug" value="{{ $dataTypeContent->slug }}">
                             <input type="text"
                                    class="form-control"
                                    value="{{ $dataTypeContent->title }}"
