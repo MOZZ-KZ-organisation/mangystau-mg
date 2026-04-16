@@ -12,7 +12,11 @@ class DiscountController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Discount::active()->orderByDesc('created_at');
+        $query = Discount::query()->active()
+            ->orderByDesc('created_at');
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
         $discounts = $query->paginate(10);
         return DiscountResource::collection($discounts);
     }
