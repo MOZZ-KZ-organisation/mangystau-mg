@@ -33,15 +33,6 @@
                                    readonly>
                         </div>
 
-                        {{-- SLUG (readonly) --}}
-                        <div class="form-group">
-                            <label>Slug</label>
-                            <input type="text"
-                                   class="form-control"
-                                   value="{{ $dataTypeContent->slug }}"
-                                   readonly>
-                        </div>
-
                         {{-- DESCRIPTION --}}
                         <div class="form-group">
                             <label>Описание</label>
