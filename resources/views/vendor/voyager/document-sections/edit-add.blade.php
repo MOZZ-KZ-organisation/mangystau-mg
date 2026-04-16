@@ -114,7 +114,7 @@
     document.getElementById('add-document').addEventListener('click', function () {
 
         let html = `
-        <div class="document-item panel panel-default p-3 mb-3">
+        <div class="document-item panel p-3 mb-3">
             <div class="form-group">
                 <label>Название документа</label>
                 <input type="text" name="items[${index}][title]" class="form-control">
