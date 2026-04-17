@@ -18,16 +18,19 @@ class NewsController extends Controller
 
     public function getNews(Request $request)
     {
+        $lang = $request->get('lang', 'ru');
         $query = News::published();
-        if ($request->has('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                ->orWhere('description', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search, $lang) {
+                $q->where("title_$lang", 'like', "%{$search}%")
+                ->orWhere("description_$lang", 'like', "%{$search}%");
             });
         }
-        if ($request->has('tags')) {
-            $tags = explode(',', $request->tags);
-            $tags = array_map('trim', $tags); 
+        if ($request->filled('tags')) {
+            $tags = array_map('trim', explode(',', $request->tags));
+
             $query->where(function ($q) use ($tags) {
                 foreach ($tags as $tag) {
                     $q->orWhereRaw("JSON_CONTAINS(tags, ?)", [json_encode($tag)]);

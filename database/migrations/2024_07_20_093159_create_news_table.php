@@ -10,16 +10,17 @@ return new class extends Migration
     {
         Schema::create('news', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->text('description');
-            $table->string('media_url')->nullable(); 
-            $table->json('tags')->nullable(); 
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
+            $table->text('description_ru');
+            $table->text('description_kz')->nullable();
+            $table->string('media_url')->nullable();
+            $table->json('tags')->nullable();
             $table->unsignedBigInteger('likes_count')->default(0);
             $table->unsignedBigInteger('views_count')->default(0);
-			$table->dateTime('published_at'); 
+            $table->dateTime('published_at');
             $table->timestamps();
-
-            $table->index('title');
+            $table->index('title_ru');
         });
     }
 

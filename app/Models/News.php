@@ -8,20 +8,38 @@ use Illuminate\Database\Eloquent\Model;
 class News extends Model
 {
     use HasFactory;
+
     protected $fillable = [
-        'title',
-        'description',
+        'title_ru',
+        'title_kz',
+        'description_ru',
+        'description_kz',
         'media_url',
         'tags',
         'likes_count',
         'views_count',
         'published_at',
     ];
+
     protected $casts = [
         'tags' => 'array',
         'published_at' => 'datetime',
     ];
-	
+
+    public function getTitleAttribute()
+    {
+        $lang = request()->get('lang', 'ru');
+
+        return $this->{'title_' . $lang} ?? $this->title_ru;
+    }
+
+    public function getDescriptionAttribute()
+    {
+        $lang = request()->get('lang', 'ru');
+
+        return $this->{'description_' . $lang} ?? $this->description_ru;
+    }
+
     public function setTagsAttribute($value)
     {
         if (is_string($value)) {
@@ -45,8 +63,8 @@ class News extends Model
     {
         return $query->where('published_at', '<=', now());
     }
-	
-	public function incrementViews()
+
+    public function incrementViews()
     {
         return static::where('id', $this->id)->update([
             'views_count' => $this->views_count + 1
