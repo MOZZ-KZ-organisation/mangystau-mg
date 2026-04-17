@@ -10,8 +10,10 @@ return new class extends Migration
     {
         Schema::create('alerts', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->text('body')->nullable();
+            $table->string('title_ru');
+            $table->string('title_kz');
+            $table->text('body_ru')->nullable();
+            $table->text('body_kz')->nullable();
             $table->timestamps();
         });
     }
