@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class DocumentSection extends Model
 {
@@ -20,7 +21,7 @@ class DocumentSection extends Model
             if (!request()->has('items')) {
                 return;
             }
-            $section->items()->delete();
+            $existingIds = [];
             foreach (request()->input('items', []) as $index => $item) {
                 $filePath = null;
                 if (request()->hasFile("items.$index.file")) {
@@ -28,10 +29,36 @@ class DocumentSection extends Model
                         ->file("items.$index.file")
                         ->store('documentitems', 'public');
                 }
-                $section->items()->create([
+                if (!empty($item['id'])) {
+                    $document = DocumentItem::find($item['id']);
+                    if ($document) {
+                        if ($filePath && $document->file) {
+                            Storage::disk('public')->delete($document->file);
+                        }
+                        if (!$filePath) {
+                            $filePath = $document->file;
+                        }
+                        $document->update([
+                            'title' => $item['title'] ?? $document->title,
+                            'file' => $filePath,
+                        ]);
+                        $existingIds[] = $document->id;
+                        continue;
+                    }
+                }
+                $new = $section->items()->create([
                     'title' => $item['title'] ?? '',
                     'file' => $filePath,
                 ]);
+                $existingIds[] = $new->id;
+            }
+            $toDelete = $section->items()
+                ->whereNotIn('id', $existingIds)->get();
+            foreach ($toDelete as $doc) {
+                if ($doc->file) {
+                    Storage::disk('public')->delete($doc->file);
+                }
+                $doc->delete();
             }
         });
     }
