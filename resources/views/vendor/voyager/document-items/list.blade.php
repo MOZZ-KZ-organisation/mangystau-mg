@@ -1,20 +1,54 @@
-@if(isset($items) && count($items))
+@php
+    use Illuminate\Support\Str;
 
-    <div class="document-items-list">
+    $route = request()->route()?->getName();
 
-        @foreach($items as $item)
+    $isBrowse = Str::contains($route, 'voyager.document-sections.index');
+    $isRead   = Str::contains($route, ['voyager.document-sections.show', 'voyager.document-sections.read']);
 
-            <div style="margin-bottom:8px;">
+    $data = $data ?? $dataTypeContent ?? null;
+
+    $items = $data?->items ?? collect();
+@endphp
+
+
+@if($data && $items->count())
+
+    {{-- BROWSE (короткий список) --}}
+    @if($isBrowse)
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+
+            @foreach($items as $item)
+                <a href="{{ asset('storage/' . $item->file) }}"
+                target="_blank"
+                style="text-decoration:none; color:#208590;">
+
+                    {{ \Illuminate\Support\Str::limit($item->title, 40) }}
+
+                </a>
+            @endforeach
+
+        </div>
+
+
+    {{-- READ / EDIT (полный список) --}}
+    @elseif($isRead)
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+
+            @foreach($items as $item)
                 <a href="{{ asset('storage/' . $item->file) }}"
                    target="_blank"
-                   style="font-weight:500; text-decoration:underline;">
-                    📄 {{ $item->title }}
+                   style="text-decoration:none; color:#208590;">
+                    {{ Str::limit($item->title, 60) }}
                 </a>
-            </div>
+            @endforeach
 
-        @endforeach
+        </div>
 
-    </div>
+    @endif
+
 
 @else
     <span class="text-muted">Нет документов</span>
