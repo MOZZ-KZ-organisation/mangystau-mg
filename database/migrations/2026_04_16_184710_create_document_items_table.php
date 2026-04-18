@@ -12,8 +12,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('document_section_id')
                 ->constrained()->cascadeOnDelete();
-            $table->string('title');
-            $table->string('file'); 
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
+            $table->string('file_ru')->nullable();
+            $table->string('file_kz')->nullable();
             $table->timestamps();
         });
     }

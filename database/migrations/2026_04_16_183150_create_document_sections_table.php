@@ -10,9 +10,11 @@ return new class extends Migration
     {
         Schema::create('document_sections', function (Blueprint $table) {
             $table->id();
-            $table->string('title');            
-            $table->string('slug')->unique();   
-            $table->text('description')->nullable();
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
+            $table->text('description_ru')->nullable();
+            $table->text('description_kz')->nullable();
+            $table->string('slug')->unique();
             $table->timestamps();
         });
     }
