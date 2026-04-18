@@ -10,11 +10,14 @@ return new class extends Migration
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->text('body');
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
+            $table->text('body_ru');
+            $table->text('body_kz')->nullable();
             $table->string('author')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
+            $table->index('title_ru');
         });
     }
 
