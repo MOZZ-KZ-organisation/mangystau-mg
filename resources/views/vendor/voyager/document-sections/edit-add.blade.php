@@ -22,26 +22,42 @@
         <div class="row">
             <div class="col-md-8">
 
-                {{-- TITLE (readonly) --}}
+                {{-- SECTION --}}
                 <div class="panel panel-bordered">
                     <div class="panel-body">
+
+                        <input type="hidden" name="slug" value="{{ $dataTypeContent->slug }}">
+
+                        {{-- TITLE --}}
                         <div class="form-group">
-                            <label>Название раздела</label>
-                            <input type="hidden" name="title" value="{{ $dataTypeContent->title }}">
-                            <input type="hidden" name="slug" value="{{ $dataTypeContent->slug }}">
-                            <input type="text"
+                            <label>Название (RU)</label>
+                            <input type="text" name="title_ru"
                                    class="form-control"
-                                   value="{{ $dataTypeContent->title }}"
-                                   readonly>
+                                   value="{{ old('title_ru', $dataTypeContent->title_ru) }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Название (KZ)</label>
+                            <input type="text" name="title_kz"
+                                   class="form-control"
+                                   value="{{ old('title_kz', $dataTypeContent->title_kz) }}">
                         </div>
 
                         {{-- DESCRIPTION --}}
                         <div class="form-group">
-                            <label>Описание</label>
-                            <textarea name="description"
+                            <label>Описание (RU)</label>
+                            <textarea name="description_ru"
                                       class="form-control"
-                                      rows="4">{{ old('description', $dataTypeContent->description) }}</textarea>
+                                      rows="4">{{ old('description_ru', $dataTypeContent->description_ru) }}</textarea>
                         </div>
+
+                        <div class="form-group">
+                            <label>Описание (KZ)</label>
+                            <textarea name="description_kz"
+                                      class="form-control"
+                                      rows="4">{{ old('description_kz', $dataTypeContent->description_kz) }}</textarea>
+                        </div>
+
                     </div>
                 </div>
 
@@ -58,27 +74,46 @@
 
                                     <input type="hidden" name="items[{{ $index }}][id]" value="{{ $item->id }}">
 
+                                    {{-- TITLE --}}
                                     <div class="form-group">
-                                        <label>Название документа</label>
+                                        <label>Название (RU)</label>
                                         <input type="text"
-                                               name="items[{{ $index }}][title]"
+                                               name="items[{{ $index }}][title_ru]"
                                                class="form-control"
-                                               value="{{ $item->title }}">
+                                               value="{{ $item->title_ru }}">
                                     </div>
 
                                     <div class="form-group">
-                                        <label>Текущий файл:</label><br>
-                                        @if($item->file)
-                                            <a href="{{ asset('storage/' . $item->file) }}" target="_blank">
-                                                📄 Открыть PDF
+                                        <label>Название (KZ)</label>
+                                        <input type="text"
+                                               name="items[{{ $index }}][title_kz]"
+                                               class="form-control"
+                                               value="{{ $item->title_kz }}">
+                                    </div>
+
+                                    {{-- FILE RU --}}
+                                    <div class="form-group">
+                                        <label>Файл (RU)</label><br>
+                                        @if($item->file_ru)
+                                            <a href="{{ asset('storage/' . $item->file_ru) }}" target="_blank">
+                                                📄 Открыть PDF (RU)
                                             </a>
                                         @endif
+                                        <input type="file"
+                                               name="items[{{ $index }}][file_ru]"
+                                               class="form-control">
                                     </div>
 
+                                    {{-- FILE KZ --}}
                                     <div class="form-group">
-                                        <label>Заменить файл</label>
+                                        <label>Файл (KZ)</label><br>
+                                        @if($item->file_kz)
+                                            <a href="{{ asset('storage/' . $item->file_kz) }}" target="_blank">
+                                                📄 Открыть PDF (KZ)
+                                            </a>
+                                        @endif
                                         <input type="file"
-                                               name="items[{{ $index }}][file]"
+                                               name="items[{{ $index }}][file_kz]"
                                                class="form-control">
                                     </div>
 
@@ -90,7 +125,7 @@
 
                         </div>
 
-                        {{-- ADD BUTTON --}}
+                        {{-- ADD --}}
                         <button type="button" class="btn btn-primary" id="add-document">
                             Добавить документ
                         </button>
@@ -117,14 +152,25 @@
 
         let html = `
         <div class="document-item panel p-3 mb-3">
+
             <div class="form-group">
-                <label>Название документа</label>
-                <input type="text" name="items[${index}][title]" class="form-control">
+                <label>Название (RU)</label>
+                <input type="text" name="items[${index}][title_ru]" class="form-control">
             </div>
 
             <div class="form-group">
-                <label>PDF файл</label>
-                <input type="file" name="items[${index}][file]" class="form-control">
+                <label>Название (KZ)</label>
+                <input type="text" name="items[${index}][title_kz]" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Файл (RU)</label>
+                <input type="file" name="items[${index}][file_ru]" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Файл (KZ)</label>
+                <input type="file" name="items[${index}][file_kz]" class="form-control">
             </div>
 
             <button type="button" class="btn btn-danger remove-item">
