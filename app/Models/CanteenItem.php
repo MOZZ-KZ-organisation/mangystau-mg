@@ -7,7 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class CanteenItem extends Model
 {
-    protected $fillable = ['canteen_meal_id','title','weight'];
+    protected $fillable = [
+        'canteen_meal_id',
+        'title_ru',
+        'title_kz',
+        'weight'
+    ];
+
+    public function getTitleAttribute()
+    {
+        $lang = request()->get('lang', 'ru');
+        return $this->{'title_' . $lang} ?: $this->title_ru;
+    }
 
     public function meal()
     {

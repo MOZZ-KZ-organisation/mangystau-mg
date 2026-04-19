@@ -10,8 +10,10 @@ return new class extends Migration
     {
         Schema::create('canteen_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('canteen_meal_id')->constrained()->cascadeOnDelete();
-            $table->string('title');
+            $table->foreignId('canteen_meal_id')
+                ->constrained()->cascadeOnDelete();
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
             $table->string('weight')->nullable();
             $table->timestamps();
         });
