@@ -10,15 +10,17 @@ class JobVacancy extends Model
     use HasFactory;
 
     protected $fillable = [
-        'title',
-        'salary',
-        'employment_type',
+        'title_ru',
+        'title_kz',
+        'description_ru',
+        'description_kz',
         'schedule',
-        'work_hours',
         'payment_frequency',
         'experience',
+        'employment_type',
+        'salary',
+        'work_hours',
         'medical_book_required',
-        'description',
         'phone',
         'views_count',
     ];
@@ -27,18 +29,106 @@ class JobVacancy extends Model
         'medical_book_required' => 'boolean',
     ];
 
-    public function incrementViews()
+    private function lang()
     {
-        $this->increment('views_count');
+        return request()->get('lang', 'ru');
+    }
+
+    private function translate($field, $value)
+    {
+        $lang = $this->lang();
+        $map = [
+            'employment_type' => [
+                'ru' => [
+                    'full_time' => 'Полная занятость',
+                    'part_time' => 'Частичная занятость',
+                    'contract' => 'Контракт',
+                    'internship' => 'Стажировка',
+                ],
+                'kz' => [
+                    'full_time' => 'Толық жұмыс',
+                    'part_time' => 'Жартылай жұмыс',
+                    'contract' => 'Келісімшарт',
+                    'internship' => 'Тәжірибе',
+                ],
+            ],
+            'schedule' => [
+                'ru' => [
+                    'full_day' => 'Полный день',
+                    'shift' => 'Сменный',
+                    'flexible' => 'Гибкий график',
+                ],
+                'kz' => [
+                    'full_day' => 'Толық күн',
+                    'shift' => 'Ауысымдық',
+                    'flexible' => 'Икемді кесте',
+                ],
+            ],
+            'payment_frequency' => [
+                'ru' => [
+                    'daily' => 'Ежедневно',
+                    'weekly' => 'Еженедельно',
+                    'monthly' => 'Ежемесячно',
+                ],
+                'kz' => [
+                    'daily' => 'Күн сайын',
+                    'weekly' => 'Апта сайын',
+                    'monthly' => 'Ай сайын',
+                ],
+            ],
+            'experience' => [
+                'ru' => [
+                    'no_experience' => 'Без опыта',
+                    '1_year' => '1 год',
+                    '3_years' => '3 года',
+                ],
+                'kz' => [
+                    'no_experience' => 'Тәжірибесіз',
+                    '1_year' => '1 жыл',
+                    '3_years' => '3 жыл',
+                ],
+            ],
+        ];
+
+        return $map[$field][$lang][$value]
+            ?? $map[$field]['ru'][$value]
+            ?? $value;
+    }
+
+    public function getTitleAttribute()
+    {
+        $lang = $this->lang();
+        return $this->{'title_' . $lang} ?: $this->title_ru;
+    }
+
+    public function getDescriptionAttribute()
+    {
+        $lang = $this->lang();
+        return $this->{'description_' . $lang} ?: $this->description_ru;
     }
 
     public function getEmploymentTypeRuAttribute()
     {
-        return [
-            'full_time' => 'Полная занятость',
-            'part_time' => 'Частичная занятость',
-            'contract' => 'Контракт',
-            'internship' => 'Стажировка',
-        ][$this->employment_type] ?? $this->employment_type;
+        return $this->translate('employment_type', $this->employment_type);
+    }
+
+    public function getScheduleAttribute($value)
+    {
+        return $this->translate('schedule', $value);
+    }
+
+    public function getPaymentFrequencyAttribute($value)
+    {
+        return $this->translate('payment_frequency', $value);
+    }
+
+    public function getExperienceAttribute($value)
+    {
+        return $this->translate('experience', $value);
+    }
+
+    public function incrementViews()
+    {
+        $this->increment('views_count');
     }
 }

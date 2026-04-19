@@ -10,7 +10,10 @@ return new class extends Migration
     {
         Schema::create('job_vacancies', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
+            $table->text('description_ru')->nullable();
+            $table->text('description_kz')->nullable();
             $table->unsignedBigInteger('salary')->nullable();
             $table->string('employment_type')->nullable(); // Полная / Частичная
             $table->string('schedule')->nullable(); // Гибкий, Сменный
@@ -18,7 +21,6 @@ return new class extends Migration
             $table->string('payment_frequency')->nullable(); // "2 раза в месяц"
             $table->string('experience')->nullable(); // "Без опыта", "1 год"
             $table->boolean('medical_book_required')->default(false);
-            $table->text('description')->nullable();
             $table->string('phone')->nullable();
             $table->unsignedBigInteger('views_count')->default(0);
             $table->timestamps();
