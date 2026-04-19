@@ -8,9 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 class Survey extends Model
 {
     use HasFactory;
-    protected $fillable=['title'];
 
-    public function questions() {
+    protected $fillable = [
+        'title_ru',
+        'title_kz',
+    ];
+
+    public function questions()
+    {
         return $this->hasMany(SurveyQuestion::class);
+    }
+
+    public function getTitleAttribute()
+    {
+        $lang = request()->get('lang', 'ru');
+        return $this->{'title_' . $lang} ?: $this->title_ru;
     }
 }

@@ -8,10 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class SurveyQuestion extends Model
 {
     use HasFactory;
-    protected $fillable=['survey_id','text'];
 
-    public function options() {
-        return $this->hasMany(SurveyQuestionOption::class,'survey_question_id');
+    protected $fillable = [
+        'survey_id',
+        'text_ru',
+        'text_kz',
+    ];
+
+    public function options()
+    {
+        return $this->hasMany(SurveyQuestionOption::class, 'survey_question_id');
     }
 
     public function scopeForSurvey($query)
@@ -19,5 +25,11 @@ class SurveyQuestion extends Model
         if (request()->has('survey_id') && $id = request('survey_id')) {
             $query->where('survey_id', $id);
         }
+    }
+
+    public function getTextAttribute()
+    {
+        $lang = request()->get('lang', 'ru');
+        return $this->{'text_' . $lang} ?: $this->text_ru;
     }
 }

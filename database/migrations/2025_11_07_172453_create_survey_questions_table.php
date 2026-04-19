@@ -11,7 +11,8 @@ return new class extends Migration
         Schema::create('survey_questions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('survey_id')->constrained()->cascadeOnDelete();
-            $table->text('text');
+            $table->text('text_ru');
+            $table->text('text_kz')->nullable();
             $table->timestamps();
         });
     }
