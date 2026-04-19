@@ -10,8 +10,10 @@ return new class extends Migration
     {
         Schema::create('council_plans', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->text('description')->nullable();
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
+            $table->text('description_ru')->nullable();
+            $table->text('description_kz')->nullable();
             $table->date('date')->nullable();
             $table->string('phone', 50)->nullable();
             $table->timestamps();

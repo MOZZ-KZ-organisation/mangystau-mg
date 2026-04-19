@@ -11,7 +11,8 @@ return new class extends Migration
         Schema::create('council_members', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('position'); // Должность: Директор, Начальник отдела, и т.д.
+            $table->string('position_ru');
+            $table->string('position_kz')->nullable();
             $table->timestamps();
         });
     }
