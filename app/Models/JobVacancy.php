@@ -29,6 +29,12 @@ class JobVacancy extends Model
         'medical_book_required' => 'boolean',
     ];
 
+    protected $appends = [
+        'schedule_label',
+        'payment_frequency_label',
+        'experience_label'
+    ];
+
     private function lang()
     {
         return request()->get('lang', 'ru');
@@ -125,6 +131,21 @@ class JobVacancy extends Model
     public function getExperienceAttribute($value)
     {
         return $this->translate('experience', $value);
+    }
+
+    public function getScheduleLabelAttribute()
+    {
+        return $this->schedule;
+    }
+
+    public function getPaymentFrequencyLabelAttribute()
+    {
+        return $this->payment_frequency;
+    }
+
+    public function getExperienceLabelAttribute()
+    {
+        return $this->experience;
     }
 
     public function incrementViews()
