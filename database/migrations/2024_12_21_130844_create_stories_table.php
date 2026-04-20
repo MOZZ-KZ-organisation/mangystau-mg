@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('stories', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
+            $table->string('title_ru');
+            $table->string('title_kz')->nullable();
             $table->json('media_files'); 
             $table->timestamps();
         });        
