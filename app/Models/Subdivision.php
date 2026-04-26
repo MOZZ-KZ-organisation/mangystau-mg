@@ -8,5 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Subdivision extends Model
 {
     use HasFactory;
-    protected $fillable = ['name'];
+    protected $fillable = ['name_ru', 'name_kz'];
+    public function getNameAttribute()
+    {
+        $lang = request()->get('lang', 'ru');
+        if ($lang === 'kz' && !empty($this->name_kz)) {
+            return $this->name_kz;
+        }
+        return $this->name_ru;
+    }
 }

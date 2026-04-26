@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('subdivisions', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
+            $table->string('name_ru')->unique();
+            $table->string('name_kz')->nullable();
             $table->timestamps();
         });
     }
