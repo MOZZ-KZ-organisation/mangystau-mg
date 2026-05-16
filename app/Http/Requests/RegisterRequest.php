@@ -20,6 +20,7 @@ class RegisterRequest extends FormRequest
             'phone' => 'required|string|min:10|max:15|unique:users',
             'subdivision_id' => 'required|exists:subdivisions,id',
             'email' => 'required|string|email|max:50|unique:users',
+            'birth_date' => 'required|date|before:today',
             'password' => 'required|string|min:8|confirmed',
         ];
     }
