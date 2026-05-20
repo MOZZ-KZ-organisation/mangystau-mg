@@ -29,15 +29,21 @@ class News extends Model
     public function getTitleAttribute()
     {
         $lang = request()->get('lang', 'ru');
-
-        return $this->{'title_' . $lang} ?? $this->title_ru;
+        $title = $this->{'title_' . $lang};
+        if (empty($title)) {
+            $title = $this->title_kz ?? $this->title_ru;
+        }
+        return $title;
     }
 
     public function getDescriptionAttribute()
     {
         $lang = request()->get('lang', 'ru');
-
-        return $this->{'description_' . $lang} ?? $this->description_ru;
+        $description = $this->{'description_' . $lang};
+        if (empty($description)) {
+            $description = $this->description_kz ?? $this->description_ru;
+        }
+        return $description;
     }
 
     public function setTagsAttribute($value)

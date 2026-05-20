@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('news', function (Blueprint $table) {
             $table->id();
-            $table->string('title_ru');
+            $table->string('title_ru')->nullable();
             $table->string('title_kz')->nullable();
-            $table->text('description_ru');
+            $table->text('description_ru')->nullable();
             $table->text('description_kz')->nullable();
             $table->string('media_url')->nullable();
             $table->json('tags')->nullable();
