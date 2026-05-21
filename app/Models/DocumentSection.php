@@ -16,6 +16,7 @@ class DocumentSection extends Model
         'slug',
         'description_ru',
         'description_kz',
+        'image',
     ];
 
     public function getTitleAttribute()

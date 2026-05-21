@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('title_kz')->nullable();
             $table->text('description_ru')->nullable();
             $table->text('description_kz')->nullable();
+            $table->string('image')->nullable();
             $table->string('slug')->unique();
             $table->timestamps();
         });
