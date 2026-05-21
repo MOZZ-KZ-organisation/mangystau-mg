@@ -86,12 +86,18 @@ class JobVacancy extends Model
                 'ru' => [
                     'no_experience' => 'Без опыта',
                     '1_year' => '1 год',
+                    '2_years' => '2 года',
                     '3_years' => '3 года',
+                    '4_years' => '4 года', 
+                    '5_years' => '5 лет', 
                 ],
                 'kz' => [
                     'no_experience' => 'Тәжірибесіз',
                     '1_year' => '1 жыл',
+                    '2_years' => '2 жыл',  
                     '3_years' => '3 жыл',
+                    '4_years' => '4 жыл', 
+                    '5_years' => '5 жыл', 
                 ],
             ],
         ];
