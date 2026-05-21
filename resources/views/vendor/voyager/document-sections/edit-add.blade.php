@@ -20,6 +20,7 @@
         @endif
 
         <div class="row">
+            {{-- ЛЕВАЯ КОЛОНКА (КОНТЕНТ И ДОКУМЕНТЫ) --}}
             <div class="col-md-8">
 
                 {{-- SECTION --}}
@@ -134,11 +135,38 @@
                 </div>
 
             </div>
-        </div>
 
-        <button type="submit" class="btn btn-success">
-            Сохранить
-        </button>
+            {{-- ПРАВАЯ КОЛОНКА (ФОТО И КНОПКА СОХРАНЕНИЯ) --}}
+            <div class="col-md-4">
+                <div class="panel panel-bordered">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Фото раздела (для Омбудсмена)</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            @if(isset($dataTypeContent->image) && $dataTypeContent->image)
+                                <div style="margin-bottom: 15px;">
+                                    <img src="{{ asset('storage/' . $dataTypeContent->image) }}" 
+                                         style="max-width: 100%; max-height: 250px; display: block; border-radius: 3px; border: 1px solid #f1f1f1;">
+                                </div>
+                            @endif
+                            <input type="file" name="image" accept="image/*" class="form-control">
+                            <small class="text-muted" style="display: block; margin-top: 5px;">
+                                Рекомендуется загружать квадратное или портретное фото.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-body">
+                        <button type="submit" class="btn btn-success btn-block" style="font-weight: 600; font-size: 14px;">
+                            Сохранить изменения
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
     </form>
 
