@@ -16,6 +16,11 @@ class Newspaper extends Model
         'cover_image'
     ];
 
+    public function scopeLatest($query)
+    {
+        return $query->orderBy('created_at', 'desc');
+    }
+
     // protected static function boot()
     // {
     //     parent::boot();

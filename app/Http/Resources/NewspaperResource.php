@@ -16,6 +16,7 @@ class NewspaperResource extends JsonResource
             'id' => $this->id,
             'cover' => url(Storage::url($this->cover_image)),
             'pdf_file' => url('storage/' . ltrim($file, '/')),
+            'published_at' => $this->created_at->format('Y-m-d'),
         ];
     }
 }
