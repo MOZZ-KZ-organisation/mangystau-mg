@@ -140,7 +140,7 @@
             <div class="col-md-4">
                 <div class="panel panel-bordered">
                     <div class="panel-heading">
-                        <h3 class="panel-title">Фото раздела (для Омбудсмена)</h3>
+                        <h3 class="panel-title">Фото раздела</h3>
                     </div>
                     <div class="panel-body">
                         <div class="form-group">
@@ -151,9 +151,6 @@
                                 </div>
                             @endif
                             <input type="file" name="image" accept="image/*" class="form-control">
-                            <small class="text-muted" style="display: block; margin-top: 5px;">
-                                Рекомендуется загружать квадратное или портретное фото.
-                            </small>
                         </div>
                     </div>
                 </div>
