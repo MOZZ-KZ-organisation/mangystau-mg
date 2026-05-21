@@ -10,8 +10,12 @@ class CouncilMemberResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'id' => $this->id,
+            'name' => $this->name,
             'position' => $this->position,
-            'user' => new UserResource($this->whenLoaded('user')),
+            'image' => $this->image_url,
+            'contacts' => $this->contacts,
+            'type' => $this->type,
         ];
     }
 }

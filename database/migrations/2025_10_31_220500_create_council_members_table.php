@@ -10,9 +10,13 @@ return new class extends Migration
     {
         Schema::create('council_members', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('name');
             $table->string('position_ru');
             $table->string('position_kz')->nullable();
+            $table->string('image')->nullable();
+            $table->text('contacts')->nullable();
+            $table->enum('type', ['main_chairman', 'field_chairman', 'member'])
+                  ->default('member');
             $table->timestamps();
         });
     }

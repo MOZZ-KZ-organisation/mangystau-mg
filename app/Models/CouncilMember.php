@@ -10,19 +10,22 @@ class CouncilMember extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
+        'name',
         'position_ru',
         'position_kz',
+        'image',
+        'contacts',
+        'type',
     ];
-
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
 
     public function getPositionAttribute()
     {
         $lang = request()->get('lang', 'ru');
         return $this->{'position_' . $lang} ?: $this->position_ru;
+    }
+
+    public function getImageUrlAttribute()
+    {
+        return $this->image ? url(asset('storage/' . $this->image)) : null;
     }
 }

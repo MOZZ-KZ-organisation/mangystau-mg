@@ -12,7 +12,8 @@ class CouncilController extends Controller
 {
     public function members()
     {
-        $members = CouncilMember::with('user.subdivision')->get();
+        $members = CouncilMember::orderByRaw("FIELD(type, 'main_chairman', 'field_chairman', 'member')")
+            ->orderBy('name')->get();
         return CouncilMemberResource::collection($members);
     }
 
