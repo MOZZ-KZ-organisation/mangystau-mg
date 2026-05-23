@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\CompanyController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,7 @@ Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);
 Route::get('subdivisions', [SubdivisionController::class, 'index']);
 Route::get('/documents/{document}/download', [DocumentController::class, 'download']); 
+Route::get('/accommodation-cleaning', [AccommodationController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     Route::get('/user/profile', [UserController::class, 'profile']);
