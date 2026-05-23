@@ -6,6 +6,7 @@ use App\Http\Resources\CompanyPersonResource;
 use App\Models\CompanyPage;
 use App\Models\CompanyPerson;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CompanyController extends Controller
 {
@@ -17,6 +18,7 @@ class CompanyController extends Controller
         return response()->json([
             'about' => $page ? [
                 'content' => $page->{'content_'.$lang},
+                'image' => $page->image ? url(Storage::url($page->image)) : null,
             ] : null,
             'management' => CompanyPersonResource::collection(
                 $items->get('management', collect())

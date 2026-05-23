@@ -10,5 +10,6 @@ class CompanyPage extends Model
     protected $fillable = [
         'content_ru',
         'content_kz',
+        'image',
     ];
 }

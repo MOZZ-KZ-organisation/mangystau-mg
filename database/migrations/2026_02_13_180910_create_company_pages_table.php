@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->text('content_ru');
             $table->text('content_kz');
+            $table->string('image')->nullable();
             $table->timestamps();
         });
     }
