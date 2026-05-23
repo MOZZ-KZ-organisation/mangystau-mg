@@ -15,7 +15,6 @@ class CouncilMember extends Model
         'position_kz',
         'image',
         'contacts',
-        'type',
     ];
 
     public function getPositionAttribute()

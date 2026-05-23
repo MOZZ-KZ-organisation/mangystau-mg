@@ -15,7 +15,6 @@ class CouncilMemberResource extends JsonResource
             'position' => $this->position,
             'image' => $this->image_url,
             'contacts' => $this->contacts,
-            'type' => $this->type,
         ];
     }
 }

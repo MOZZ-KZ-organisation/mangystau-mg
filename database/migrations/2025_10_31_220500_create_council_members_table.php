@@ -15,8 +15,6 @@ return new class extends Migration
             $table->string('position_kz')->nullable();
             $table->string('image')->nullable();
             $table->text('contacts')->nullable();
-            $table->enum('type', ['main_chairman', 'field_chairman', 'member'])
-                  ->default('member');
             $table->timestamps();
         });
     }
