@@ -20,14 +20,19 @@ Route::group(['prefix' => 'admin'], function () {
             'content_ru' => request('content_ru'),
             'content_kz' => request('content_kz'),
         ]);
+        $existingIds = request('phone_ids', []);
+        \App\Models\AccommodationPhone::where('accommodation_page_id', $page->id)
+            ->whereNotIn('id', $existingIds)
+            ->delete();
         if (request('phones')) {
             foreach (request('phones') as $phoneId => $phone) {
-                \App\Models\AccommodationPhone::where('id', $phoneId)->update(['phone' => $phone]);
+                \App\Models\AccommodationPhone::where('id', $phoneId)
+                    ->update(['phone' => $phone]);
             }
         }
         if (request('new_phones')) {
             foreach (request('new_phones') as $newPhone) {
-                if (!empty(trim($newPhone))) {  // Проверяем что телефон не пустой
+                if (!empty(trim($newPhone))) {
                     \App\Models\AccommodationPhone::create([
                         'accommodation_page_id' => $page->id,
                         'phone' => trim($newPhone)
@@ -35,12 +40,10 @@ Route::group(['prefix' => 'admin'], function () {
                 }
             }
         }
-        $existingIds = request('phone_ids', []);
-        \App\Models\AccommodationPhone::where('accommodation_page_id', $page->id)
-            ->whereNotIn('id', $existingIds)
-            ->delete();
-        
-        return redirect()->back()->with(['message' => 'Успешно обновлено!', 'alert-type' => 'success']);
+        return redirect()->back()->with([
+            'message' => 'Успешно обновлено!', 
+            'alert-type' => 'success'
+        ]);
     })->name('voyager.accommodation-pages.update');
 });
 
