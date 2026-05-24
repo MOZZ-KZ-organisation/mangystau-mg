@@ -26,11 +26,11 @@ Route::group(['prefix' => 'admin'], function () {
             }
         }
         if (request('new_phones')) {
-            foreach (request('new_phones') as $phone) {
-                if (!empty($phone)) {
+            foreach (request('new_phones') as $newPhone) {
+                if (!empty(trim($newPhone))) {  // Проверяем что телефон не пустой
                     \App\Models\AccommodationPhone::create([
                         'accommodation_page_id' => $page->id,
-                        'phone' => $phone
+                        'phone' => trim($newPhone)
                     ]);
                 }
             }
