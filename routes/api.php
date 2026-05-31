@@ -14,6 +14,7 @@ use App\Http\Controllers\DocumentSectionController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\LaborProtectionSectionController;
+use App\Http\Controllers\MedicalCenterController;
 use App\Http\Controllers\MedicalServiceController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
@@ -42,6 +43,7 @@ Route::get('/stories/{story}', [StoryController::class, 'show']);
 Route::get('subdivisions', [SubdivisionController::class, 'index']);
 Route::get('/documents/{document}/download', [DocumentController::class, 'download']); 
 Route::get('/accommodation-cleaning', [AccommodationController::class, 'index']);
+Route::get('medical-center',        [MedicalCenterController::class, 'show']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     Route::get('/user/profile', [UserController::class, 'profile']);
