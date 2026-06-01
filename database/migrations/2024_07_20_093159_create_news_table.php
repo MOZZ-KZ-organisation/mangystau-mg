@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('title_kz')->nullable();
             $table->text('description_ru')->nullable();
             $table->text('description_kz')->nullable();
-            $table->string('media_url')->nullable();
+            $table->text('media_url')->nullable();
             $table->json('tags')->nullable();
             $table->unsignedBigInteger('likes_count')->default(0);
             $table->unsignedBigInteger('views_count')->default(0);
