@@ -37,6 +37,7 @@ Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
 Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
 Route::get('/social/{slug}', [DocumentSectionController::class, 'show']);
 Route::get('/about/{slug}', [DocumentSectionController::class, 'show']);
+Route::get('/food/{slug}', [DocumentSectionController::class, 'show']);
 
 Route::get('/stories', [StoryController::class, 'index']);
 Route::get('/stories/{story}', [StoryController::class, 'show']);
