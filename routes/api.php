@@ -27,14 +27,12 @@ use App\Http\Controllers\UserBirthdayController;
 use App\Http\Controllers\UserController;
 
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
-Route::post('/forgot-password', [AuthController::class, 'sendCode']);
-Route::post('/verify-otp', [AuthController::class, 'verifyCode']);
+Route::post('/forgot-password', [AuthController::class, 'sendCode'])->middleware('throttle:otp-send');
+Route::post('/verify-otp', [AuthController::class, 'verifyCode'])->middleware('throttle:otp-verify');
 
-Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
-Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
 Route::get('/social/{slug}', [DocumentSectionController::class, 'show']);
 Route::get('/about/{slug}', [DocumentSectionController::class, 'show']);
 Route::get('/food/{slug}', [DocumentSectionController::class, 'show']);
@@ -46,6 +44,8 @@ Route::get('/documents/{document}/download', [DocumentController::class, 'downlo
 Route::get('/accommodation-cleaning', [AccommodationController::class, 'index']);
 Route::get('medical-center',        [MedicalCenterController::class, 'show']);
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
+    Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     Route::get('/user/profile', [UserController::class, 'profile']);
     Route::put('/user/profile', [UserController::class, 'updateProfile']);
