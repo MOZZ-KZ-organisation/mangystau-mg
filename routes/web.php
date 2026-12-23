@@ -14,6 +14,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('support-threads/{thread}/send', [ChatController::class, 'send'])
             ->name('admin.support-threads.send');
         Route::put('accommodation-pages/{id}', function($id) {
+            abort_unless(auth()->user()->hasPermission('edit_accommodation_pages'), 403);
+
             $page = \App\Models\AccommodationPage::findOrFail($id);
             $page->update([
                 'title_ru' => request('title_ru'),

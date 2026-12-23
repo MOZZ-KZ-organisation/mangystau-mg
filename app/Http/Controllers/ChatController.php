@@ -124,6 +124,8 @@ class ChatController extends Controller
 
     public function send(SendMessageRequest $request, SupportThread $thread)
     {
+        abort_unless($request->user()->hasPermission('read_support_threads'), 403);
+
         SupportMessage::create([
             'thread_id' => $thread->id,
             'user_id' => auth()->id(), 
