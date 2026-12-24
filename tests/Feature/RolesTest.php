@@ -21,6 +21,9 @@ class RolesTest extends TestCase
             Permission::firstOrCreate(['key' => $key, 'table_name' => null]);
         }
         Permission::generateFor('support_threads');
+        Permission::generateFor('users');
+        $admin = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $admin->permissions()->sync(Permission::where('key', 'not like', '%_users')->pluck('id'));
         Permission::generateFor('canteen_meals');
         $this->seed(CabinetRolesSeeder::class);
         $this->seed(CabinetRolesSeeder::class);
@@ -44,6 +47,15 @@ class RolesTest extends TestCase
         $it = $this->userWithRole('it');
         $this->assertTrue($it->hasPermission('read_support_threads'));
         $this->assertFalse($it->hasPermission('browse_database'));
+    }
+
+    public function test_admin_and_it_can_manage_users(): void
+    {
+        foreach (['admin', 'it'] as $role) {
+            $user = $this->userWithRole($role);
+            $this->assertTrue($user->hasPermission('edit_users'), $role);
+            $this->assertTrue($user->hasPermission('add_users'), $role);
+        }
     }
 
     public function test_only_support_can_reply(): void

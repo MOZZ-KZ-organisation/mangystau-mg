@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use TCG\Voyager\Models\DataRow;
+use TCG\Voyager\Models\DataType;
 use TCG\Voyager\Models\Permission;
 use TCG\Voyager\Models\Role;
 
@@ -47,10 +49,47 @@ class CabinetRolesSeeder extends Seeder
             $this->sync($name, $title, Permission::whereIn('key', $keys)->pluck('id')->all());
         }
 
-        // ИТ-служба: всё, кроме инструментов разработчика
-        $this->sync('it', 'ИТ-служба', Permission::whereNotIn('key', [
+        $this->fixUserForm();
+
+        // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
+        $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
+        $admin->permissions()->syncWithoutDetaching(
+            Permission::whereIn('key', ['edit_users', 'add_users'])->pluck('id')->all()
+        );
+
+        // ИТ-служба: права администратора без инструментов разработчика
+        $this->sync('it', 'ИТ-служба', $admin->permissions()->whereNotIn('key', [
             'browse_bread', 'browse_database', 'browse_compass',
-        ])->pluck('id')->all());
+        ])->pluck('permissions.id')->all());
+    }
+
+    /** Форма пользователя Voyager падает с ошибкой 500, если этого поля нет */
+    private function fixUserForm(): void
+    {
+        $users = DataType::where('slug', 'users')->first();
+        if (! $users) {
+            return;
+        }
+
+        // Этих полей нет в форме, и при сохранении Voyager записывает в них NULL
+        DataRow::where('data_type_id', $users->id)
+            ->whereIn('field', [
+                'phone', 'employee_number', 'subdivision_id', 'user_hasone_subdivision_relationship',
+            ])
+            ->update(['edit' => 0]);
+
+        DataRow::firstOrCreate(
+            ['data_type_id' => $users->id, 'field' => 'user_belongstomany_role_relationship'],
+            [
+                'type' => 'relationship', 'display_name' => 'Дополнительные роли', 'required' => 0,
+                'browse' => 0, 'read' => 1, 'edit' => 1, 'add' => 1, 'delete' => 0, 'order' => 11,
+                'details' => [
+                    'model' => Role::class, 'table' => 'roles', 'type' => 'belongsToMany',
+                    'column' => 'id', 'key' => 'id', 'label' => 'display_name',
+                    'pivot_table' => 'user_roles', 'pivot' => '1', 'taggable' => '0',
+                ],
+            ]
+        );
     }
 
     private function sync(string $name, string $title, array $permissions): void
