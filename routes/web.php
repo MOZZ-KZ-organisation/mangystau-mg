@@ -13,7 +13,7 @@ Route::group(['prefix' => 'admin'], function () {
     Route::middleware('admin.user')->group(function () {
         Route::post('support-threads/{thread}/send', [ChatController::class, 'send'])
             ->name('admin.support-threads.send');
-        Route::put('accommodation-pages/{id}', function($id) {
+        Route::put('accommodation-pages/{id}/content', function($id) {
             abort_unless(auth()->user()->hasPermission('edit_accommodation_pages'), 403);
 
             $page = \App\Models\AccommodationPage::findOrFail($id);
@@ -47,6 +47,6 @@ Route::group(['prefix' => 'admin'], function () {
                 'message' => 'Успешно обновлено!', 
                 'alert-type' => 'success'
             ]);
-        })->name('voyager.accommodation-pages.update');
+        })->name('admin.accommodation-pages.update');
     });
 });

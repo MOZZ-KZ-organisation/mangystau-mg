@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="page-content edit-add container-fluid">
-    <form action="{{ route('voyager.accommodation-pages.update', $dataTypeContent->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.accommodation-pages.update', $dataTypeContent->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         

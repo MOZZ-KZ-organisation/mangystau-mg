@@ -23,7 +23,7 @@ class SecurityTest extends TestCase
     public function test_guest_cannot_use_admin_actions(): void
     {
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
-        $this->put('/admin/accommodation-pages/1', [])->assertRedirect(route('voyager.login'));
+        $this->put('/admin/accommodation-pages/1/content', [])->assertRedirect(route('voyager.login'));
         $thread = \App\Models\SupportThread::create(['user_id' => 1]);
         $this->post("/admin/support-threads/{$thread->id}/send", ['body' => 'x'])
             ->assertRedirect(route('voyager.login'));
