@@ -22,12 +22,12 @@ class ActivationController extends Controller
         $request->validate(['identifier' => 'required|string|max:20']);
 
         $user = $this->find($request->identifier);
-        if ($user?->phone) {
-            $code = (string) random_int(100000, 999999);
+        $code = $user ? Sms::codeFor($user) : null;
+        if ($code) {
             SmsCode::updateOrCreate(['user_id' => $user->id], [
                 'code_hash' => Hash::make($code), 'attempts' => 0, 'expires_at' => now()->addMinutes(5),
             ]);
-            Sms::send($user->phone, "Код активации: $code");
+            Sms::send($user, $code);
         }
 
         // Ответ одинаковый, чтобы нельзя было проверить, есть ли такой сотрудник

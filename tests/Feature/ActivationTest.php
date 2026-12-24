@@ -59,6 +59,25 @@ class ActivationTest extends TestCase
         $this->assertSame([], $this->sms);
     }
 
+    public function test_stub_works_only_for_listed_ordinary_users(): void
+    {
+        $this->app['env'] = 'production';
+        config(['services.sms.driver' => 'stub', 'services.sms.stub_code' => '246810', 'services.sms.stub_users' => '']);
+        $data = ['identifier' => '100', 'code' => '246810', 'pin' => '1234', 'consent' => true];
+
+        $this->postJson('/api/activation/start', ['identifier' => '100'])->assertOk();
+        $this->postJson('/api/activation/confirm', $data)->assertStatus(400);
+
+        config(['services.sms.stub_users' => (string) User::first()->id]);
+        $this->postJson('/api/activation/start', ['identifier' => '100'])->assertOk();
+        $this->postJson('/api/activation/confirm', $data)->assertOk();
+
+        User::first()->update(['role_id' => Role::create(['name' => 'admin', 'display_name' => 'A'])->id]);
+        \App\Models\SmsCode::query()->delete();
+        $this->postJson('/api/activation/start', ['identifier' => '100'])->assertOk();
+        $this->assertDatabaseCount('sms_codes', 0);
+    }
+
     public function test_disabled_without_provider(): void
     {
         config(['services.sms.driver' => null]);

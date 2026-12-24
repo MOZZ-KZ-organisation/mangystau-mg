@@ -38,6 +38,9 @@ return [
     // SMS_DRIVER=log работает только не на боевом сервере
     'sms' => [
         'driver' => env('SMS_DRIVER'),
+        // Только для SMS_DRIVER=stub, до подключения провайдера
+        'stub_code' => env('SMS_STUB_CODE'),
+        'stub_users' => env('SMS_STUB_USERS'),
         'consent_version' => env('CONSENT_VERSION', '1'),
     ],
 
