@@ -38,10 +38,16 @@ class CabinetRolesSeeder extends Seeder
             'canteen' => ['Столовая', ['canteen_meals' => self::ALL, 'canteen_items' => self::ALL]],
         ];
 
+        // Нужно до цикла: право выдаётся роли охраны труда
+        Permission::firstOrCreate(['key' => 'browse_briefing'], ['table_name' => null]);
+
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
             if ($name === 'publisher') {
                 $keys[] = 'browse_media';
+            }
+            if ($name === 'safety') {
+                $keys[] = 'browse_briefing';
             }
             foreach ($tables as $table => $actions) {
                 foreach ($actions as $action) {
@@ -52,12 +58,13 @@ class CabinetRolesSeeder extends Seeder
         }
 
         $this->fixUserForm();
-        $this->addAuditPage();
+        $this->addMenuItem('admin.audit', 'Журнал аудита', 'voyager-logbook', 100, 'browse_audit');
+        $this->addMenuItem('admin.briefing', 'Инструктажи', 'voyager-certificate', 101, 'browse_briefing');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика
@@ -66,18 +73,15 @@ class CabinetRolesSeeder extends Seeder
         ])->pluck('permissions.id')->all());
     }
 
-    private function addAuditPage(): void
+    private function addMenuItem(string $route, string $title, string $icon, int $order, string $permission): void
     {
-        Permission::firstOrCreate(['key' => 'browse_audit'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => $permission], ['table_name' => null]);
 
         $menu = Menu::where('name', 'admin')->first();
         if ($menu) {
             MenuItem::firstOrCreate(
-                ['menu_id' => $menu->id, 'route' => 'admin.audit'],
-                [
-                    'title' => 'Журнал аудита', 'url' => '', 'target' => '_self',
-                    'icon_class' => 'voyager-logbook', 'order' => 100,
-                ]
+                ['menu_id' => $menu->id, 'route' => $route],
+                ['title' => $title, 'url' => '', 'target' => '_self', 'icon_class' => $icon, 'order' => $order]
             );
         }
     }

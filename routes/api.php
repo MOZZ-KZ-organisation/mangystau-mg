@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BriefingController;
 use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\AnnouncementController;
@@ -50,6 +51,8 @@ Route::post('/activation/confirm', [ActivationController::class, 'confirm'])->mi
 Route::post('/pin-login', [ActivationController::class, 'pinLogin'])->middleware('throttle:activation-check');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/briefings', [BriefingController::class, 'index']);
+    Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
     Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);

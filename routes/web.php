@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,11 @@ Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
     // Только для вошедших в админку
     Route::middleware('admin.user')->group(function () {
+        Route::get('briefing', [BriefingAdminController::class, 'index'])->name('admin.briefing');
+        Route::post('briefing', [BriefingAdminController::class, 'store'])->name('admin.briefing.store');
+        Route::get('briefing/{briefing}', [BriefingAdminController::class, 'show'])->name('admin.briefing.show');
+        Route::post('briefing/{briefing}/toggle', [BriefingAdminController::class, 'toggle'])->name('admin.briefing.toggle');
+
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');
 
