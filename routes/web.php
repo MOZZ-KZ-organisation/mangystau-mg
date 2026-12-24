@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,9 @@ Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
     // Только для вошедших в админку
     Route::middleware('admin.user')->group(function () {
+        // Только просмотр: записи журнала из админки не меняются
+        Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');
+
         Route::post('support-threads/{thread}/send', [ChatController::class, 'send'])
             ->name('admin.support-threads.send');
         Route::put('accommodation-pages/{id}/content', function($id) {

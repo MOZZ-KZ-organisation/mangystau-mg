@@ -8,6 +8,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\SendOtpRequest;
 use App\Http\Requests\VerifyLoginRequest;
 use App\Http\Resources\UserResource;
+use App\Support\Audit;
 use App\Mail\OtpMail;
 use App\Models\EmailVerificationCode;
 use App\Models\User;
@@ -41,6 +42,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()->tokens()->delete();
+        Audit::write('logout');
         return response()->json(['message' => 'Logged out successfully']);
     }
 
@@ -66,6 +68,7 @@ class AuthController extends Controller
             ->where('expires_at', '>', Carbon::now())
             ->first();
         if (!$verification) {
+            Audit::write('login_failed', null, ['email' => $request->email, 'method' => 'email_code']);
             return response()->json(['message' => 'Неверный код или код истек.'], 400);
         }
         $verification->delete();
@@ -74,6 +77,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'NOT_FOUND'], 404);
         }
         $token = $user->createToken('auth_token')->plainTextToken;
+        Audit::write('login', null, ['method' => 'email_code'], $user->id);
         return response()->json(['token' => $token]);
     }
 

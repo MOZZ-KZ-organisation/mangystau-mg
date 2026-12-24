@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use TCG\Voyager\Models\DataRow;
 use TCG\Voyager\Models\DataType;
+use TCG\Voyager\Models\Menu;
+use TCG\Voyager\Models\MenuItem;
 use TCG\Voyager\Models\Permission;
 use TCG\Voyager\Models\Role;
 
@@ -50,17 +52,34 @@ class CabinetRolesSeeder extends Seeder
         }
 
         $this->fixUserForm();
+        $this->addAuditPage();
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика
         $this->sync('it', 'ИТ-служба', $admin->permissions()->whereNotIn('key', [
             'browse_bread', 'browse_database', 'browse_compass',
         ])->pluck('permissions.id')->all());
+    }
+
+    private function addAuditPage(): void
+    {
+        Permission::firstOrCreate(['key' => 'browse_audit'], ['table_name' => null]);
+
+        $menu = Menu::where('name', 'admin')->first();
+        if ($menu) {
+            MenuItem::firstOrCreate(
+                ['menu_id' => $menu->id, 'route' => 'admin.audit'],
+                [
+                    'title' => 'Журнал аудита', 'url' => '', 'target' => '_self',
+                    'icon_class' => 'voyager-logbook', 'order' => 100,
+                ]
+            );
+        }
     }
 
     /** Форма пользователя Voyager падает с ошибкой 500, если этого поля нет */

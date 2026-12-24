@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Support\Audit;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +28,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Журнал аудита: входы и изменения данных
+        Event::listen(Login::class, fn (Login $e) => Audit::write('login', null, ['guard' => $e->guard], $e->user->getAuthIdentifier()));
+        Event::listen(Logout::class, fn (Logout $e) => Audit::write('logout', null, [], $e->user?->getAuthIdentifier()));
+        Event::listen(Failed::class, fn (Failed $e) => Audit::write('login_failed', null, ['email' => $e->credentials['email'] ?? null]));
+        foreach (['created', 'updated', 'deleted'] as $action) {
+            Event::listen("eloquent.$action: *", fn (string $event, array $data) => Audit::model($action, $data[0]));
+        }
+
+        // Дополнительные роли и права ролей меняются мимо событий моделей
+        Event::listen(RequestHandled::class, function (RequestHandled $e) {
+            $r = $e->request;
+            if (! $r->isMethodSafe() && $r->is('admin/users*', 'admin/roles*') && $r->user()) {
+                Audit::write('admin_access_change', $r->method() . ' ' . $r->path(), $r->only(
+                    'role_id', 'user_belongstomany_role_relationship', 'permissions'
+                ) + ['status' => $e->response->getStatusCode()]);
+            }
+        });
+
         $email = fn (Request $r) => mb_strtolower(trim((string) $r->input('email')));
 
         // Код из 4 цифр: ограничиваем и выдачу новых кодов, и попытки ввода
