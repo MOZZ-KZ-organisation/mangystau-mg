@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\CompanyController;
@@ -43,6 +44,11 @@ Route::get('subdivisions', [SubdivisionController::class, 'index']);
 Route::get('/documents/{document}/download', [DocumentController::class, 'download']); 
 Route::get('/accommodation-cleaning', [AccommodationController::class, 'index']);
 Route::get('medical-center',        [MedicalCenterController::class, 'show']);
+// Вход по табельному номеру или ИИН, SMS и PIN (раздел 6 ТЗ)
+Route::post('/activation/start', [ActivationController::class, 'start'])->middleware('throttle:activation-start');
+Route::post('/activation/confirm', [ActivationController::class, 'confirm'])->middleware('throttle:activation-check');
+Route::post('/pin-login', [ActivationController::class, 'pinLogin'])->middleware('throttle:activation-check');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
     Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);

@@ -59,6 +59,16 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('verify-day:' . $email($r)),
             Limit::perMinute(20)->by('verify-ip:' . $r->ip()),
         ]);
+        $who = fn (Request $r) => trim((string) ($r->input('identifier') ?? $r->input('device_id')));
+        RateLimiter::for('activation-start', fn (Request $r) => [
+            Limit::perMinutes(10, 3)->by('act:' . $who($r)),
+            Limit::perDay(10)->by('act-day:' . $who($r)),
+            Limit::perMinute(10)->by('act-ip:' . $r->ip()),
+        ]);
+        RateLimiter::for('activation-check', fn (Request $r) => [
+            Limit::perMinute(10)->by('check:' . $who($r)),
+            Limit::perMinute(30)->by('check-ip:' . $r->ip()),
+        ]);
         RateLimiter::for('login', fn (Request $r) => [
             Limit::perMinute(5)->by('login:' . $email($r) . '|' . $r->ip()),
             Limit::perMinute(30)->by('login-ip:' . $r->ip()),

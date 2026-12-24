@@ -12,7 +12,7 @@ class Audit
     private const SECRET = ['password', 'password_confirmation', 'remember_token', 'token', 'code', '_token'];
 
     // Служебные записи, которые не нужны в журнале
-    private const SKIP = [AuditLog::class, 'PersonalAccessToken', 'OtpCode', 'EmailVerificationCode', 'NewsRead'];
+    private const SKIP = [AuditLog::class, 'PersonalAccessToken', 'OtpCode', 'EmailVerificationCode', 'NewsRead', 'SmsCode', 'UserDevice'];
 
     public static function write(string $action, ?string $subject = null, array $details = [], ?int $userId = null): void
     {

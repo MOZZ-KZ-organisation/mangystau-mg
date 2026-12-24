@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // SMS_DRIVER=log работает только не на боевом сервере
+    'sms' => [
+        'driver' => env('SMS_DRIVER'),
+        'consent_version' => env('CONSENT_VERSION', '1'),
+    ],
+
 ];
