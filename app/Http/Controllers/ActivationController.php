@@ -65,7 +65,7 @@ class ActivationController extends Controller
             'secret_hash' => hash('sha256', $secret), 'pin_hash' => Hash::make($data['pin']),
         ]);
 
-        return $this->signIn($user, 'activation', ['device_id' => $device->id, 'device_secret' => $secret]);
+        return $this->signIn($user, $device, 'activation', ['device_id' => $device->id, 'device_secret' => $secret]);
     }
 
     public function pinLogin(Request $request)
@@ -86,7 +86,7 @@ class ActivationController extends Controller
             $device->increment('attempts');
             Audit::write('login_failed', null, ['method' => 'pin'], $device->user_id);
             if ($device->attempts >= self::MAX_ATTEMPTS) {
-                $device->delete();
+                $device->revoke();
 
                 return response()->json(['message' => 'ACTIVATION_REQUIRED'], 401);
             }
@@ -103,14 +103,14 @@ class ActivationController extends Controller
             return response()->json(['message' => 'ACTIVATION_REQUIRED'], 401);
         }
 
-        return $this->signIn($user, 'pin');
+        return $this->signIn($user, $device, 'pin');
     }
 
-    private function signIn(User $user, string $method, array $extra = [])
+    private function signIn(User $user, UserDevice $device, string $method, array $extra = [])
     {
         Audit::write('login', null, ['method' => $method], $user->id);
 
-        return response()->json(['token' => $user->createToken('auth_token')->plainTextToken] + $extra);
+        return response()->json(['token' => $device->issueToken($user)] + $extra);
     }
 
     private function find(string $identifier): ?User

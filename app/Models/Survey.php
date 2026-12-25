@@ -19,6 +19,11 @@ class Survey extends Model
         return $this->hasMany(SurveyQuestion::class);
     }
 
+    public function myAnswers()
+    {
+        return $this->hasMany(SurveyAnswer::class)->where('user_id', auth()->id());
+    }
+
     public function getTitleAttribute()
     {
         $lang = request()->get('lang', 'ru');

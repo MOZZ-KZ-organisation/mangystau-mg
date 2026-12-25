@@ -12,11 +12,13 @@ use App\Support\Audit;
 use App\Mail\OtpMail;
 use App\Models\EmailVerificationCode;
 use App\Models\User;
+use App\Models\UserDevice;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -41,7 +43,12 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->tokens()->delete();
+        // Сеансы на других устройствах остаются
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            UserDevice::ofToken($token)?->revoke();
+            $token->delete();
+        }
         Audit::write('logout');
         return response()->json(['message' => 'Logged out successfully']);
     }
