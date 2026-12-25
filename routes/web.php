@@ -8,6 +8,7 @@ use App\Http\Controllers\MedicalCheckAdminController;
 use App\Http\Controllers\CourseAdminController;
 use App\Http\Controllers\PpeAdminController;
 use App\Http\Controllers\TerminalAdminController;
+use App\Http\Controllers\SosAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,6 +19,10 @@ Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
     // Только для вошедших в админку
     Route::middleware('admin.user')->group(function () {
+        Route::get('sos', [SosAdminController::class, 'index'])->name('admin.sos');
+        Route::post('sos/{sos}/accept', [SosAdminController::class, 'accept'])->name('admin.sos.accept');
+        Route::post('sos/{sos}/close', [SosAdminController::class, 'close'])->name('admin.sos.close');
+
         Route::get('briefing', [BriefingAdminController::class, 'index'])->name('admin.briefing');
         Route::post('briefing', [BriefingAdminController::class, 'store'])->name('admin.briefing.store');
         Route::get('briefing/{briefing}', [BriefingAdminController::class, 'show'])->name('admin.briefing.show');

@@ -43,6 +43,7 @@ class CabinetRolesSeeder extends Seeder
         Permission::firstOrCreate(['key' => 'browse_medical_checks'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_ppe'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_courses'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_sos'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -58,6 +59,9 @@ class CabinetRolesSeeder extends Seeder
             if ($name === 'hr') {
                 $keys[] = 'browse_employee_requests';
             }
+            if ($name === 'dispatcher') {
+                $keys[] = 'browse_sos';
+            }
             foreach ($tables as $table => $actions) {
                 foreach ($actions as $action) {
                     $keys[] = "{$action}_{$table}";
@@ -67,6 +71,7 @@ class CabinetRolesSeeder extends Seeder
         }
 
         $this->fixUserForm();
+        $this->addMenuItem('admin.sos', 'SOS', 'voyager-warning', 99, 'browse_sos');
         $this->addMenuItem('admin.audit', 'Журнал аудита', 'voyager-logbook', 100, 'browse_audit');
         $this->addMenuItem('admin.briefing', 'Инструктажи', 'voyager-certificate', 101, 'browse_briefing');
         $this->addMenuItem('admin.employee-requests', 'Заявки', 'voyager-documentation', 102, 'browse_employee_requests');
@@ -78,7 +83,7 @@ class CabinetRolesSeeder extends Seeder
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика

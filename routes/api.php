@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SosController;
 use App\Http\Controllers\BriefingController;
 use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\AccommodationController;
@@ -67,6 +68,8 @@ Route::middleware(AuthenticateTerminal::class)->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/sos', [SosController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/sos/{sos}', [SosController::class, 'show']);
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
