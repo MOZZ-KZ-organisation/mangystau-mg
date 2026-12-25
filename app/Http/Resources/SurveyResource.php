@@ -11,7 +11,8 @@ class SurveyResource extends JsonResource
     {
         return [
             'id'=>$this->id,
-            'title'=>$this->title
+            'title'=>$this->title,
+            'is_answered'=>(bool) $this->my_answers_exists,
         ];
     }
 }

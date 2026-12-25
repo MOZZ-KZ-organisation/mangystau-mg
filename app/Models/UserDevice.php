@@ -3,10 +3,43 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserDevice extends Model
 {
+    private const TOKEN_PREFIX = 'device:';
+
     protected $guarded = [];
     public $incrementing = false;
     protected $keyType = 'string';
+
+    public static function ofToken(PersonalAccessToken $token): ?self
+    {
+        return str_starts_with($token->name, self::TOKEN_PREFIX)
+            ? self::find(substr($token->name, strlen(self::TOKEN_PREFIX)))
+            : null;
+    }
+
+    /** У устройства один действующий токен: новый заменяет прежний */
+    public function issueToken(User $user): string
+    {
+        $this->tokens()->delete();
+
+        return $user->createToken(
+            self::TOKEN_PREFIX . $this->id,
+            expiresAt: now()->addDays((int) config('sanctum.device_token_days')),
+        )->plainTextToken;
+    }
+
+    /** После этого на устройстве нужна новая активация */
+    public function revoke(): void
+    {
+        $this->tokens()->delete();
+        $this->delete();
+    }
+
+    private function tokens()
+    {
+        return PersonalAccessToken::where('name', self::TOKEN_PREFIX . $this->id);
+    }
 }
