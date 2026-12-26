@@ -8,12 +8,16 @@ use TCG\Voyager\Models\MenuItem;
 use TCG\Voyager\Models\Permission;
 use TCG\Voyager\Models\Role;
 
-/** Только добавляет: существующие данные и права не меняются */
+/**
+ * Только добавляет: существующие данные и права не меняются.
+ * MariaDB не отменяет созданные таблицы при ошибке, поэтому каждый шаг можно повторить.
+ * Время хранится в DATETIME: обязательный TIMESTAMP в MariaDB 10.6 сам меняется при обновлении строки.
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('terminals', function (Blueprint $table) {
+        $this->createTable('terminals', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
             $table->string('type', 20);
@@ -26,7 +30,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('terminal_events', function (Blueprint $table) {
+        $this->createTable('terminal_events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('terminal_id')->constrained();
             // Номер от планшета: повторная отправка не создаёт вторую запись
@@ -39,20 +43,27 @@ return new class extends Migration
             $table->boolean('is_offline');
             // «сотрудник:дата смены» только у выданных обедов, поэтому второй обед база не примет
             $table->string('meal_key', 40)->nullable()->unique();
-            $table->timestamp('scanned_at')->index();
+            $table->dateTime('scanned_at')->index();
             $table->timestamp('created_at')->nullable();
             $table->unique(['terminal_id', 'event_id']);
         });
 
-        Schema::create('revoked_qr_keys', function (Blueprint $table) {
+        // Таблица могла остаться от прерванного запуска с прежним типом
+        Schema::table('terminal_events', fn (Blueprint $table) => $table->dateTime('scanned_at')->change());
+
+        $this->createTable('revoked_qr_keys', function (Blueprint $table) {
             $table->string('qr_key', 43)->primary();
-            $table->timestamp('revoked_at');
+            $table->dateTime('revoked_at');
             // После этого срока код и так не действует
-            $table->timestamp('expires_at')->index();
+            $table->dateTime('expires_at')->index();
         });
 
-        Schema::table('user_devices', fn (Blueprint $table) => $table->string('qr_key', 43)->nullable());
-        Schema::table('users', fn (Blueprint $table) => $table->timestamp('pass_blocked_at')->nullable());
+        if (! Schema::hasColumn('user_devices', 'qr_key')) {
+            Schema::table('user_devices', fn (Blueprint $table) => $table->string('qr_key', 43)->nullable());
+        }
+        if (! Schema::hasColumn('users', 'pass_blocked_at')) {
+            Schema::table('users', fn (Blueprint $table) => $table->timestamp('pass_blocked_at')->nullable());
+        }
 
         $permission = Permission::firstOrCreate(['key' => 'browse_terminals'], ['table_name' => null]);
         foreach (Role::whereIn('name', ['admin', 'it'])->get() as $role) {
@@ -63,6 +74,13 @@ return new class extends Migration
                 ['menu_id' => $menu->id, 'route' => 'admin.terminals'],
                 ['title' => 'Терминалы', 'url' => '', 'target' => '_self', 'icon_class' => 'voyager-laptop', 'order' => 103]
             );
+        }
+    }
+
+    private function createTable(string $name, Closure $columns): void
+    {
+        if (! Schema::hasTable($name)) {
+            Schema::create($name, $columns);
         }
     }
 
