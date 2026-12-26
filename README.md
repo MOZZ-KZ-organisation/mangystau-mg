@@ -731,3 +731,12 @@ ADMIN_PASSWORD="password"
 - Таблица `work_days`: одна строка на сотрудника и дату. Сюда же потом будет писать обмен с ERP.
 - Тестовые данные: `php artisan schedule:demo ТАБЕЛЬНЫЙ_НОМЕР --pattern=15/15`, удалить: `--remove`. Настоящие записи команда не меняет.
 - После выкладки: `php artisan migrate` и `php artisan route:cache`, потому что маршруты на сервере кэшируются.
+
+## Заявки
+
+- `GET /api/requests` возвращает свои заявки (`mine`), заявки подчинённых (`incoming`), `is_approver` и `approver_name`.
+- `POST /api/requests`: `type` (`vacation`, `day_off`, `certificate`), `start_date` и `end_date` или `certificate_type` (`employment`, `income`, `experience`), `comment`, `client_key`. Повтор с тем же `client_key` возвращает уже созданную заявку.
+- `POST /api/requests/{id}/cancel` отзывает свою заявку, `POST /api/requests/{id}/decision` со `status` (`approved`, `rejected`) и `comment` принимает решение. Для отказа комментарий обязателен.
+- Ошибки 409: `NO_APPROVER` (руководитель не назначен), `REQUEST_OVERLAP` (на эти даты уже есть заявка), `REQUEST_CLOSED` (решение уже принято).
+- Согласует личный руководитель сотрудника, а если его нет, то руководитель подразделения. Их назначают кадры в админке: «Заявки» → «Руководители».
+- После выкладки: `php artisan migrate`, `php artisan db:seed --class=CabinetRolesSeeder`, `php artisan route:cache`. Сидер приводит права ролей кабинетов к списку в коде.
