@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\EmployeeRequestAdminController;
+use App\Http\Controllers\TerminalAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,6 +25,12 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('managers', [EmployeeRequestAdminController::class, 'managers'])->name('admin.managers');
         Route::post('managers', [EmployeeRequestAdminController::class, 'setPersonalManager'])->name('admin.managers.personal');
         Route::post('managers/subdivisions/{subdivision}', [EmployeeRequestAdminController::class, 'setSubdivisionManager'])->name('admin.managers.subdivision');
+
+        Route::get('terminals', [TerminalAdminController::class, 'index'])->name('admin.terminals');
+        Route::post('terminals', [TerminalAdminController::class, 'store'])->name('admin.terminals.store');
+        Route::post('terminals/pass', [TerminalAdminController::class, 'changePass'])->name('admin.terminals.pass');
+        Route::post('terminals/{terminal}/code', [TerminalAdminController::class, 'code'])->name('admin.terminals.code');
+        Route::post('terminals/{terminal}/toggle', [TerminalAdminController::class, 'toggle'])->name('admin.terminals.toggle');
 
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');

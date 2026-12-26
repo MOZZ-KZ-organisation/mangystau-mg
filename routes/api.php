@@ -27,9 +27,11 @@ use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\TerminalController;
 use App\Http\Controllers\UserBirthdayController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkScheduleController;
+use App\Http\Middleware\AuthenticateTerminal;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -52,6 +54,13 @@ Route::get('medical-center',        [MedicalCenterController::class, 'show']);
 Route::post('/activation/start', [ActivationController::class, 'start'])->middleware('throttle:activation-start');
 Route::post('/activation/confirm', [ActivationController::class, 'confirm'])->middleware('throttle:activation-check');
 Route::post('/pin-login', [ActivationController::class, 'pinLogin'])->middleware('throttle:activation-check');
+
+// Планшеты на КПП и в столовой: свой вход, отдельный от сотрудников
+Route::post('/terminal/activate', [TerminalController::class, 'activate'])->middleware('throttle:terminal-activate');
+Route::middleware(AuthenticateTerminal::class)->group(function () {
+    Route::get('/terminal/sync', [TerminalController::class, 'sync'])->middleware('cache.headers:private;etag');
+    Route::post('/terminal/events', [TerminalController::class, 'events']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/briefings', [BriefingController::class, 'index']);

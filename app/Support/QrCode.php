@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\CarbonImmutable;
 use SodiumException;
 
 /**
@@ -17,6 +18,9 @@ class QrCode
     public const MEAL = 'M1';
     /** Талон по тестовому графику: настоящий обед по нему не выдаётся */
     public const DEMO_MEAL = 'D1';
+
+    /** Столько дней телефон может работать без связи с сервером */
+    public const DAYS = 7;
 
     /** На сколько секунд могут расходиться часы телефона и терминала */
     public const MAX_AGE = 60;
@@ -37,7 +41,7 @@ class QrCode
         return self::encode(sodium_crypto_sign_publickey(self::keyPair()));
     }
 
-    /** @return array{kind: string, user_id: int, from: int, to: int}|null null — код не принимается */
+    /** @return array{kind: string, user_id: int, from: int, to: int, device_key: string}|null null — код не принимается */
     public static function verify(string $code, string $publicKey, int $now): ?array
     {
         if (! preg_match(self::PATTERN, $code, $m)) {
@@ -55,8 +59,14 @@ class QrCode
             && $now >= (int) $from - self::MAX_AGE && $now < (int) $to;
 
         return $isGenuine && $isCurrent
-            ? ['kind' => substr($body, 0, 2), 'user_id' => (int) $userId, 'from' => (int) $from, 'to' => (int) $to]
+            ? ['kind' => substr($body, 0, 2), 'user_id' => (int) $userId, 'from' => (int) $from, 'to' => (int) $to, 'device_key' => $deviceKey]
             : null;
+    }
+
+    /** Дата смены, к которой относится талон: он начинается вместе со сменой */
+    public static function shiftDate(int $from): string
+    {
+        return CarbonImmutable::createFromTimestamp($from, config('app.timezone'))->toDateString();
     }
 
     public static function isKey(string $value): bool

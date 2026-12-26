@@ -9,10 +9,10 @@ use Throwable;
 
 class Audit
 {
-    private const SECRET = ['password', 'password_confirmation', 'remember_token', 'token', 'code', '_token'];
+    private const SECRET = ['password', 'password_confirmation', 'remember_token', 'token', 'code', '_token', 'code_hash', 'token_hash'];
 
     // Служебные записи, которые не нужны в журнале
-    private const SKIP = [AuditLog::class, 'PersonalAccessToken', 'OtpCode', 'EmailVerificationCode', 'NewsRead', 'SmsCode', 'UserDevice'];
+    private const SKIP = [AuditLog::class, 'PersonalAccessToken', 'OtpCode', 'EmailVerificationCode', 'NewsRead', 'SmsCode', 'UserDevice', 'RevokedQrKey'];
 
     public static function write(string $action, ?string $subject = null, array $details = [], ?int $userId = null): void
     {

@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Terminal;
+use App\Models\TerminalEvent;
+use App\Models\User;
+use App\Models\UserDevice;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+/** ИТ-служба: планшеты, журнал проходов и обедов, блокировка пропусков */
+class TerminalAdminController extends Controller
+{
+    public function index(Request $request)
+    {
+        $this->allow($request);
+        $onlyProblems = $request->boolean('problems');
+
+        return view('admin.terminals', [
+            'terminals' => Terminal::orderBy('name')->get(),
+            'blocked' => User::whereNotNull('pass_blocked_at')->orderBy('name')->get(),
+            'onlyProblems' => $onlyProblems,
+            // Без связи человека уже пропустили или накормили, а код оказался негодным
+            'events' => TerminalEvent::with('terminal', 'user')
+                ->when($onlyProblems, fn ($q) => $q->where('is_offline', true)->where('result', '!=', TerminalEvent::ACCEPTED))
+                ->latest('scanned_at')->latest('id')->paginate(50)->withQueryString(),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $this->allow($request);
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'type' => ['required', Rule::in(array_keys(Terminal::TYPES))],
+        ]);
+
+        return $this->showCode(Terminal::create($data));
+    }
+
+    public function code(Request $request, Terminal $terminal)
+    {
+        $this->allow($request);
+
+        return $this->showCode($terminal);
+    }
+
+    public function toggle(Request $request, Terminal $terminal)
+    {
+        $this->allow($request);
+        // После блокировки планшету нужен новый код: украденный сам не заработает
+        $terminal->update($terminal->blocked_at
+            ? ['blocked_at' => null]
+            : ['blocked_at' => now(), 'token_hash' => null, 'code_hash' => null, 'code_expires_at' => null]);
+
+        return $this->saved($terminal->blocked_at ? 'Планшет заблокирован' : 'Планшет разблокирован, получите для него новый код');
+    }
+
+    public function changePass(Request $request)
+    {
+        $this->allow($request);
+        $data = $request->validate([
+            'employee_number' => 'required|string|exists:users,employee_number',
+            'action' => 'required|in:block,unblock,lost',
+        ], ['employee_number.*' => 'Сотрудник с таким табельным номером не найден']);
+        $user = User::where('employee_number', $data['employee_number'])->firstOrFail();
+
+        if ($data['action'] === 'lost') {
+            DB::transaction(function () use ($user) {
+                UserDevice::where('user_id', $user->id)->get()->each->revoke();
+                $user->tokens()->delete();
+            });
+
+            return $this->saved("Телефоны отвязаны: {$user->name}. Для входа нужна новая активация");
+        }
+        $user->forceFill(['pass_blocked_at' => $data['action'] === 'block' ? now() : null])->save();
+
+        return $this->saved(($data['action'] === 'block' ? 'Пропуск заблокирован: ' : 'Пропуск разблокирован: ') . $user->name);
+    }
+
+    private function showCode(Terminal $terminal)
+    {
+        if ($terminal->blocked_at) {
+            return back()->withErrors('Сначала разблокируйте планшет');
+        }
+
+        return redirect()->route('admin.terminals')->with('terminal_code', ['name' => $terminal->name, 'code' => $terminal->newCode()]);
+    }
+
+    private function saved(string $message)
+    {
+        return back()->with(['message' => $message, 'alert-type' => 'success']);
+    }
+
+    private function allow(Request $request): void
+    {
+        abort_unless($request->user()->hasPermission('browse_terminals'), 403);
+    }
+}

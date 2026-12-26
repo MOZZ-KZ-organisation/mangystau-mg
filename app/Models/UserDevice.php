@@ -34,8 +34,24 @@ class UserDevice extends Model
     /** После этого на устройстве нужна новая активация */
     public function revoke(): void
     {
+        if ($this->qr_key) {
+            RevokedQrKey::add($this->qr_key);
+        }
         $this->tokens()->delete();
         $this->delete();
+    }
+
+    /** Запоминаем ключ пропуска, чтобы отключить его вместе с телефоном */
+    public function useQrKey(string $key): void
+    {
+        // Телефон снова прошёл вход по SMS, поэтому его ключ опять действует
+        RevokedQrKey::whereKey($key)->delete();
+        if ($this->qr_key !== $key) {
+            if ($this->qr_key) {
+                RevokedQrKey::add($this->qr_key);
+            }
+            $this->update(['qr_key' => $key]);
+        }
     }
 
     private function tokens()

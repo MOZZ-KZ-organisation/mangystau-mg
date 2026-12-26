@@ -69,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('check:' . $who($r)),
             Limit::perMinute(30)->by('check-ip:' . $r->ip()),
         ]);
+        RateLimiter::for('terminal-activate', fn (Request $r) => Limit::perMinute(5)->by('terminal:' . $r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
             Limit::perMinute(5)->by('login:' . $email($r) . '|' . $r->ip()),
             Limit::perMinute(30)->by('login-ip:' . $r->ip()),

@@ -34,6 +34,7 @@ class User extends \TCG\Voyager\Models\User
         return [
             'birth_date' => 'date',
             'email_verified_at' => 'datetime',
+            'pass_blocked_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

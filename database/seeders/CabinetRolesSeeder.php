@@ -65,11 +65,12 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.audit', 'Журнал аудита', 'voyager-logbook', 100, 'browse_audit');
         $this->addMenuItem('admin.briefing', 'Инструктажи', 'voyager-certificate', 101, 'browse_briefing');
         $this->addMenuItem('admin.employee-requests', 'Заявки', 'voyager-documentation', 102, 'browse_employee_requests');
+        $this->addMenuItem('admin.terminals', 'Терминалы', 'voyager-laptop', 103, 'browse_terminals');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика
