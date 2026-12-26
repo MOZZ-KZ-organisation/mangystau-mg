@@ -27,6 +27,7 @@ use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\UserBirthdayController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkScheduleController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -53,6 +54,7 @@ Route::post('/pin-login', [ActivationController::class, 'pinLogin'])->middleware
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
+    Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
     Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
     Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);

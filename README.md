@@ -723,3 +723,11 @@ ADMIN_PASSWORD="password"
 - После 5 неверных PIN удаляются и устройство, и его токен.
 - Телефон сотрудника хранится в виде `77001234567`. Старые номера: `php artisan phones:normalize` показывает изменения, `php artisan phones:normalize --apply` записывает их.
 - Повторный ответ на опрос: `POST /api/surveys/answers` возвращает 409 `ALREADY_ANSWERED`. В списке опросов и в самом опросе есть поле `is_answered`.
+
+## График и табель
+
+- `GET /api/work-schedule?month=2026-12` (нужен токен) возвращает дни месяца и итоги только этого сотрудника.
+- Типы дня: `day`, `night`, `off`, `vacation`, `sick`, `business_trip`, `absence`. `is_rotation` — день вахты. `worked_hours: null` — в табеле за этот день ещё нет данных.
+- Таблица `work_days`: одна строка на сотрудника и дату. Сюда же потом будет писать обмен с ERP.
+- Тестовые данные: `php artisan schedule:demo ТАБЕЛЬНЫЙ_НОМЕР --pattern=15/15`, удалить: `--remove`. Настоящие записи команда не меняет.
+- После выкладки: `php artisan migrate` и `php artisan route:cache`, потому что маршруты на сервере кэшируются.
