@@ -44,7 +44,9 @@ class EmployeeRequestAdminController extends Controller
     public function setPersonalManager(Request $request)
     {
         $this->allow($request);
-        $request->validate(['employee_number' => 'required|string|exists:users,employee_number']);
+        $request->validate(['employee_number' => 'required|string|exists:users,employee_number'], [
+            'employee_number.*' => 'Сотрудник с таким табельным номером не найден',
+        ]);
         $user = User::where('employee_number', $request->input('employee_number'))->firstOrFail();
         $manager = $this->manager($request);
         if ($manager?->is($user)) {
@@ -57,7 +59,9 @@ class EmployeeRequestAdminController extends Controller
 
     private function manager(Request $request): ?User
     {
-        $request->validate(['manager_number' => 'nullable|string|exists:users,employee_number']);
+        $request->validate(['manager_number' => 'nullable|string|exists:users,employee_number'], [
+            'manager_number.*' => 'Руководитель с таким табельным номером не найден',
+        ]);
 
         return $request->filled('manager_number')
             ? User::where('employee_number', $request->input('manager_number'))->first()

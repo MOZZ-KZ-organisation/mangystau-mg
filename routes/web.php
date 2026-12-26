@@ -19,7 +19,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('briefing/{briefing}', [BriefingAdminController::class, 'show'])->name('admin.briefing.show');
         Route::post('briefing/{briefing}/toggle', [BriefingAdminController::class, 'toggle'])->name('admin.briefing.toggle');
 
-        Route::get('employee-requests', [EmployeeRequestAdminController::class, 'index'])->name('admin.employee-requests');
+        // Подчёркивание нужно: Voyager ищет право пункта меню по адресу (browse_employee_requests)
+        Route::get('employee_requests', [EmployeeRequestAdminController::class, 'index'])->name('admin.employee-requests');
         Route::get('managers', [EmployeeRequestAdminController::class, 'managers'])->name('admin.managers');
         Route::post('managers', [EmployeeRequestAdminController::class, 'setPersonalManager'])->name('admin.managers.personal');
         Route::post('managers/subdivisions/{subdivision}', [EmployeeRequestAdminController::class, 'setSubdivisionManager'])->name('admin.managers.subdivision');

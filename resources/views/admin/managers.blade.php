@@ -39,8 +39,8 @@
         <p>Нужен начальникам подразделений и тем, чьи заявки согласует другой человек.</p>
         <form method="POST" action="{{ route('admin.managers.personal') }}" class="form-inline">
             @csrf
-            <input name="employee_number" class="form-control" placeholder="Табельный номер сотрудника" value="{{ old('employee_number') }}" required>
-            <input name="manager_number" class="form-control" placeholder="Табельный номер руководителя" value="{{ old('manager_number') }}">
+            <input name="employee_number" class="form-control" style="width: 280px" placeholder="Табельный номер сотрудника" value="{{ old('employee_number') }}" required>
+            <input name="manager_number" class="form-control" style="width: 280px" placeholder="Табельный номер руководителя" value="{{ old('manager_number') }}">
             <button class="btn btn-success">Сохранить</button>
         </form>
         <table class="table table-hover">

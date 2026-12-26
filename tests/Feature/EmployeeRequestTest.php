@@ -10,6 +10,7 @@ use Database\Seeders\CabinetRolesSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use TCG\Voyager\Models\MenuItem;
 use TCG\Voyager\Models\Permission;
 use TCG\Voyager\Models\Role;
 use Tests\TestCase;
@@ -142,16 +143,22 @@ class EmployeeRequestTest extends TestCase
         $hr = $this->user('hr', 'hr');
         $canteen = $this->user('canteen', 'canteen');
 
-        foreach (['/admin/employee-requests', '/admin/managers'] as $url) {
+        foreach (['/admin/employee_requests', '/admin/managers'] as $url) {
             $this->actingAs($canteen)->get($url)->assertForbidden();
             $this->actingAs($hr)->get($url)->assertOk();
         }
-        $this->get('/admin/employee-requests?status=pending')->assertSee('Причина');
-        $this->get('/admin/employee-requests?status=approved')->assertDontSee('Причина');
+        $this->get('/admin/employee_requests?status=pending')->assertSee('Причина');
+        $this->get('/admin/employee_requests?status=approved')->assertDontSee('Причина');
+
+        // Пункт меню виден только тем, кому открыт раздел
+        $item = new MenuItem(['route' => 'admin.employee-requests', 'url' => '']);
+        $this->assertTrue($hr->can('browse', $item));
+        $this->assertFalse($canteen->can('browse', $item));
 
         $url = "/admin/managers/subdivisions/{$this->subdivision->id}";
         $this->actingAs($canteen)->post($url, ['manager_number' => 'canteen'])->assertForbidden();
-        $this->actingAs($hr)->post($url, ['manager_number' => 'нет такого'])->assertSessionHasErrors();
+        $this->actingAs($hr)->post($url, ['manager_number' => 'нет такого'])
+            ->assertSessionHasErrors(['manager_number' => 'Руководитель с таким табельным номером не найден']);
         $this->post($url, ['manager_number' => 'hr'])->assertSessionHasNoErrors();
         $this->assertSame('hr', $this->worker->fresh()->approver()->name);
         $this->post('/admin/managers', ['employee_number' => 'worker', 'manager_number' => 'worker'])->assertSessionHasErrors();
