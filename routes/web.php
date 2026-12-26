@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\EmployeeRequestAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,6 +18,11 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('briefing', [BriefingAdminController::class, 'store'])->name('admin.briefing.store');
         Route::get('briefing/{briefing}', [BriefingAdminController::class, 'show'])->name('admin.briefing.show');
         Route::post('briefing/{briefing}/toggle', [BriefingAdminController::class, 'toggle'])->name('admin.briefing.toggle');
+
+        Route::get('employee-requests', [EmployeeRequestAdminController::class, 'index'])->name('admin.employee-requests');
+        Route::get('managers', [EmployeeRequestAdminController::class, 'managers'])->name('admin.managers');
+        Route::post('managers', [EmployeeRequestAdminController::class, 'setPersonalManager'])->name('admin.managers.personal');
+        Route::post('managers/subdivisions/{subdivision}', [EmployeeRequestAdminController::class, 'setSubdivisionManager'])->name('admin.managers.subdivision');
 
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');

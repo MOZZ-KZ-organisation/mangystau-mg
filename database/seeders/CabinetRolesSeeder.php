@@ -38,8 +38,9 @@ class CabinetRolesSeeder extends Seeder
             'canteen' => ['Столовая', ['canteen_meals' => self::ALL, 'canteen_items' => self::ALL]],
         ];
 
-        // Нужно до цикла: право выдаётся роли охраны труда
+        // Нужно до цикла: права выдаются ролям охраны труда и кадров
         Permission::firstOrCreate(['key' => 'browse_briefing'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_employee_requests'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -48,6 +49,9 @@ class CabinetRolesSeeder extends Seeder
             }
             if ($name === 'safety') {
                 $keys[] = 'browse_briefing';
+            }
+            if ($name === 'hr') {
+                $keys[] = 'browse_employee_requests';
             }
             foreach ($tables as $table => $actions) {
                 foreach ($actions as $action) {
@@ -60,11 +64,12 @@ class CabinetRolesSeeder extends Seeder
         $this->fixUserForm();
         $this->addMenuItem('admin.audit', 'Журнал аудита', 'voyager-logbook', 100, 'browse_audit');
         $this->addMenuItem('admin.briefing', 'Инструктажи', 'voyager-certificate', 101, 'browse_briefing');
+        $this->addMenuItem('admin.employee-requests', 'Заявки', 'voyager-documentation', 102, 'browse_employee_requests');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика

@@ -42,8 +42,8 @@ class Audit
             return;
         }
         $data = $action === 'updated' ? $model->getChanges() : $model->getAttributes();
-        // Тексты личной переписки в журнал не копируем
-        unset($data['updated_at'], $data['created_at'], $data['remember_token'], $data['body']);
+        // Тексты личной переписки и заявок в журнал не копируем
+        unset($data['updated_at'], $data['created_at'], $data['remember_token'], $data['body'], $data['comment'], $data['decision_comment']);
         if ($action === 'updated' && ! $data) {
             return;
         }

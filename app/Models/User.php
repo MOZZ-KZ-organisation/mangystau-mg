@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Phone;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -45,5 +46,27 @@ class User extends \TCG\Voyager\Models\User
     public function subdivision()
     {
         return $this->belongsTo(Subdivision::class, 'subdivision_id');
+    }
+
+    public function manager()
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    /** Кто согласует заявки: личный руководитель или руководитель подразделения */
+    public function approver(): ?User
+    {
+        $approver = $this->manager ?? $this->subdivision?->manager;
+
+        return $approver?->is($this) ? null : $approver;
+    }
+
+    /** Те же правила, что в approver(), но для выборки */
+    public function scopeManagedBy(Builder $query, User $manager): void
+    {
+        $query->whereKeyNot($manager->id)->where(fn (Builder $q) => $q
+            ->where('manager_id', $manager->id)
+            ->orWhere(fn (Builder $q) => $q->whereNull('manager_id')
+                ->whereIn('subdivision_id', Subdivision::where('manager_id', $manager->id)->select('id'))));
     }
 }

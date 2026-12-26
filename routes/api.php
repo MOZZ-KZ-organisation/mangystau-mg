@@ -13,6 +13,7 @@ use App\Http\Controllers\CouncilController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentSectionController;
+use App\Http\Controllers\EmployeeRequestController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\LaborProtectionSectionController;
@@ -55,6 +56,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
+    Route::get('/requests', [EmployeeRequestController::class, 'index']);
+    Route::post('/requests', [EmployeeRequestController::class, 'store']);
+    Route::post('/requests/{id}/cancel', [EmployeeRequestController::class, 'cancel'])->whereNumber('id');
+    Route::post('/requests/{id}/decision', [EmployeeRequestController::class, 'decide'])->whereNumber('id');
     Route::get('/birthdays/today/list', [UserBirthdayController::class, 'list']);
     Route::get('/birthdays/today', [UserBirthdayController::class, 'today']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
