@@ -739,4 +739,4 @@ ADMIN_PASSWORD="password"
 - `POST /api/requests/{id}/cancel` отзывает свою заявку, `POST /api/requests/{id}/decision` со `status` (`approved`, `rejected`) и `comment` принимает решение. Для отказа комментарий обязателен.
 - Ошибки 409: `NO_APPROVER` (руководитель не назначен), `REQUEST_OVERLAP` (на эти даты уже есть заявка), `REQUEST_CLOSED` (решение уже принято).
 - Согласует личный руководитель сотрудника, а если его нет, то руководитель подразделения. Их назначают кадры в админке: «Заявки» → «Руководители».
-- После выкладки: `php artisan migrate`, `php artisan db:seed --class=CabinetRolesSeeder`, `php artisan route:cache`. Сидер приводит права ролей кабинетов к списку в коде.
+- После выкладки: `php artisan migrate` и `php artisan route:cache`. Миграция сама добавляет право кадрам, ИТ и администратору и пункт меню, другие права она не меняет.
