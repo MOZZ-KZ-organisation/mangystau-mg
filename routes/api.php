@@ -23,6 +23,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
@@ -56,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
+    Route::post('/qr-codes', [QrCodeController::class, 'issue']);
     Route::get('/requests', [EmployeeRequestController::class, 'index']);
     Route::post('/requests', [EmployeeRequestController::class, 'store']);
     Route::post('/requests/{id}/cancel', [EmployeeRequestController::class, 'cancel'])->whereNumber('id');
