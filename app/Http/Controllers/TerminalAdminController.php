@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ScannerGrant;
 use App\Models\Terminal;
 use App\Models\TerminalEvent;
 use App\Models\User;
 use App\Models\UserDevice;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
-/** ИТ-служба: планшеты, журнал проходов и обедов, блокировка пропусков */
+/** ИТ-служба: планшеты, доступ к сканеру в приложении, журнал проходов и обедов, блокировка пропусков */
 class TerminalAdminController extends Controller
 {
     public function index(Request $request)
@@ -22,8 +24,10 @@ class TerminalAdminController extends Controller
             'terminals' => Terminal::orderBy('name')->get(),
             'blocked' => User::whereNotNull('pass_blocked_at')->orderBy('name')->get(),
             'onlyProblems' => $onlyProblems,
+            'grants' => ScannerGrant::with('terminal', 'user')->activeAt(now())->whereHas('user')->get()
+                ->sortBy(fn (ScannerGrant $grant) => [$grant->terminal->name, $grant->user->name]),
             // Без связи человека уже пропустили или накормили, а код оказался негодным
-            'events' => TerminalEvent::with('terminal', 'user')
+            'events' => TerminalEvent::with('terminal', 'user', 'scanner')
                 ->when($onlyProblems, fn ($q) => $q->where('is_offline', true)->where('result', '!=', TerminalEvent::ACCEPTED))
                 ->latest('scanned_at')->latest('id')->paginate(50)->withQueryString(),
         ]);
@@ -78,6 +82,44 @@ class TerminalAdminController extends Controller
         $user->forceFill(['pass_blocked_at' => $data['action'] === 'block' ? now() : null])->save();
 
         return $this->saved(($data['action'] === 'block' ? 'Пропуск заблокирован: ' : 'Пропуск разблокирован: ') . $user->name);
+    }
+
+    public function grant(Request $request)
+    {
+        $this->allow($request);
+        $data = $request->validate([
+            'scanner_number' => 'required|string|exists:users,employee_number',
+            'terminal_id' => 'required|integer|exists:terminals,id',
+            'until' => 'nullable|date_format:Y-m-d|after_or_equal:today|before:2038-01-01',
+        ], [
+            'scanner_number.*' => 'Сотрудник с таким табельным номером не найден',
+            'terminal_id.*' => 'Выберите место',
+            'until.*' => 'Срок доступа должен быть не раньше сегодняшнего дня',
+        ]);
+        $users = User::where('employee_number', $data['scanner_number'])->limit(2)->get();
+        if ($users->count() > 1) {
+            return back()->withInput()->withErrors('Этот табельный номер есть у нескольких сотрудников. Сначала исправьте его');
+        }
+
+        $user = $users->first();
+        // Указанный день входит в срок
+        $endsAt = isset($data['until']) ? CarbonImmutable::parse($data['until'])->addDay() : null;
+        $current = ScannerGrant::where('terminal_id', $data['terminal_id'])->where('user_id', $user->id)->activeAt(now())->first();
+        $current
+            ? $current->update(['ends_at' => $endsAt])
+            : ScannerGrant::create(['terminal_id' => $data['terminal_id'], 'user_id' => $user->id, 'starts_at' => now(), 'ends_at' => $endsAt]);
+
+        return $this->saved("Доступ к сканеру выдан: {$user->name}");
+    }
+
+    public function endGrant(Request $request, ScannerGrant $grant)
+    {
+        $this->allow($request);
+        if (! $grant->ends_at?->isPast()) {
+            $grant->update(['ends_at' => now()]);
+        }
+
+        return $this->saved('Доступ к сканеру снят');
     }
 
     private function showCode(Terminal $terminal)

@@ -29,6 +29,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('terminals', [TerminalAdminController::class, 'index'])->name('admin.terminals');
         Route::post('terminals', [TerminalAdminController::class, 'store'])->name('admin.terminals.store');
         Route::post('terminals/pass', [TerminalAdminController::class, 'changePass'])->name('admin.terminals.pass');
+        Route::post('terminals/scanners', [TerminalAdminController::class, 'grant'])->name('admin.terminals.scanners');
+        Route::post('terminals/scanners/{grant}/end', [TerminalAdminController::class, 'endGrant'])->name('admin.terminals.scanners.end');
         Route::post('terminals/{terminal}/code', [TerminalAdminController::class, 'code'])->name('admin.terminals.code');
         Route::post('terminals/{terminal}/toggle', [TerminalAdminController::class, 'toggle'])->name('admin.terminals.toggle');
 

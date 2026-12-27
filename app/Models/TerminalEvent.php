@@ -19,6 +19,8 @@ class TerminalEvent extends Model
         'blocked' => 'Пропуск заблокирован',
         'revoked' => 'Телефон отвязан',
         self::MEAL_USED => 'Обед уже выдан',
+        'own_code' => 'Сканировал сам себя',
+        'no_access' => 'Не было доступа к сканеру',
     ];
 
     public const UPDATED_AT = null;
@@ -34,6 +36,11 @@ class TerminalEvent extends Model
     public function terminal()
     {
         return $this->belongsTo(Terminal::class);
+    }
+
+    public function scanner()
+    {
+        return $this->belongsTo(User::class, 'scanned_by');
     }
 
     public function user()

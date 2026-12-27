@@ -27,10 +27,12 @@ use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
 use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\ScannerController;
 use App\Http\Controllers\TerminalController;
 use App\Http\Controllers\UserBirthdayController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkScheduleController;
+use App\Http\Middleware\AuthenticateScanner;
 use App\Http\Middleware\AuthenticateTerminal;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -67,6 +69,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
     Route::post('/qr-codes', [QrCodeController::class, 'issue']);
+    // Сканер в приложении: доступ выдают в админке, «Терминалы»
+    Route::get('/scanner', [ScannerController::class, 'index']);
+    Route::get('/scanner/{terminal}/sync', [TerminalController::class, 'sync'])->whereNumber('terminal')
+        ->middleware([AuthenticateScanner::class, 'cache.headers:private;etag']);
+    Route::post('/scanner/{terminal}/events', [TerminalController::class, 'events'])->whereNumber('terminal')
+        ->middleware(AuthenticateScanner::class . ':queue');
     Route::get('/requests', [EmployeeRequestController::class, 'index']);
     Route::post('/requests', [EmployeeRequestController::class, 'store']);
     Route::post('/requests/{id}/cancel', [EmployeeRequestController::class, 'cancel'])->whereNumber('id');

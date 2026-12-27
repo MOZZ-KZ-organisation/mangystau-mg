@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RevokedQrKey;
+use App\Models\ScannerGrant;
 use App\Models\Terminal;
 use App\Models\TerminalEvent;
 use App\Models\User;
@@ -11,7 +12,7 @@ use App\Support\QrCode;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
-/** API планшетов на КПП и в столовой */
+/** API планшетов на КПП и в столовой. Сканер в приложении сотрудника работает через те же методы */
 class TerminalController extends Controller
 {
     /** Какой код принимает терминал */
@@ -37,8 +38,15 @@ class TerminalController extends Controller
     public function sync(Request $request)
     {
         $terminal = $this->terminal($request);
+        $grant = $request->attributes->get('scanner_grant');
 
         return response()->json(['data' => [
+            // Есть только у телефона сотрудника. Время ответа сюда не добавлять: пропадёт ответ 304
+            ...($grant ? ['scanner' => [
+                'user_id' => $grant->user_id,
+                'expires_at' => $grant->ends_at?->getTimestamp(),
+                'offline_hours' => ScannerGrant::OFFLINE_HOURS,
+            ]] : []),
             'terminal' => $this->describe($terminal),
             'public_key' => QrCode::publicKey(),
             'max_age' => QrCode::MAX_AGE,
@@ -65,15 +73,16 @@ class TerminalController extends Controller
             'events.*.direction' => 'nullable|in:in,out',
         ]);
         $terminal = $this->terminal($request);
+        $scanner = $request->attributes->get('scanner');
 
-        return response()->json(['data' => array_map(function (array $event) use ($terminal) {
-            $saved = $this->save($terminal, $event);
+        return response()->json(['data' => array_map(function (array $event) use ($terminal, $scanner) {
+            $saved = $this->save($terminal, $event, $scanner);
 
             return ['id' => $event['id'], 'result' => $saved->result, 'user_id' => $saved->user_id];
         }, array_values($data['events']))]);
     }
 
-    private function save(Terminal $terminal, array $event): TerminalEvent
+    private function save(Terminal $terminal, array $event, ?User $scanner): TerminalEvent
     {
         $find = fn () => TerminalEvent::where('terminal_id', $terminal->id)->where('event_id', $event['id'])->first();
         if ($saved = $find()) {
@@ -82,12 +91,14 @@ class TerminalController extends Controller
 
         $scannedAt = CarbonImmutable::createFromTimestamp($event['scanned_at'], config('app.timezone'));
         $code = QrCode::verify($event['code'], QrCode::publicKey(), $event['scanned_at']);
-        $result = $this->check($terminal, $code, $scannedAt);
+        $result = $scanner ? $this->checkScanner($terminal, $scanner, $event, $code, $scannedAt) : null;
+        $result ??= $this->check($terminal, $code, $scannedAt);
         $isMeal = $result === TerminalEvent::ACCEPTED && $terminal->type === 'canteen';
         $row = [
             'terminal_id' => $terminal->id,
             'event_id' => $event['id'],
             'user_id' => $code['user_id'] ?? null,
+            'scanned_by' => $scanner?->id,
             'direction' => $event['direction'] ?? null,
             'result' => $result,
             'is_offline' => $event['is_offline'],
@@ -102,6 +113,19 @@ class TerminalController extends Controller
         }
 
         return $find();
+    }
+
+    /** Мог ли сотрудник сканировать этот код; null — мог */
+    private function checkScanner(Terminal $terminal, User $scanner, array $event, ?array $code, CarbonImmutable $scannedAt): ?string
+    {
+        // Очередь без связи проверяем по времени сканирования: доступ могли снять уже после него
+        $isAllowed = ScannerGrant::covering($terminal, $scanner, $scannedAt)
+            && ($event['is_offline'] || ScannerGrant::covering($terminal, $scanner, now()));
+        if (! $isAllowed) {
+            return 'no_access';
+        }
+
+        return $code && $code['user_id'] === $scanner->id ? 'own_code' : null;
     }
 
     private function check(Terminal $terminal, ?array $code, CarbonImmutable $scannedAt): string
