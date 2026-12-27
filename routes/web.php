@@ -5,6 +5,7 @@ use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\EmployeeRequestAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
+use App\Http\Controllers\PpeAdminController;
 use App\Http\Controllers\TerminalAdminController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,13 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('terminals/{terminal}/toggle', [TerminalAdminController::class, 'toggle'])->name('admin.terminals.toggle');
         Route::post('terminals/{terminal}/clearance', [TerminalAdminController::class, 'clearance'])->name('admin.terminals.clearance');
         Route::get('medical_checks', [MedicalCheckAdminController::class, 'index'])->name('admin.medical-checks');
+
+        Route::get('ppe', [PpeAdminController::class, 'index'])->name('admin.ppe');
+        Route::post('ppe', [PpeAdminController::class, 'store'])->name('admin.ppe.store');
+        Route::post('ppe/types', [PpeAdminController::class, 'storeType'])->name('admin.ppe.types');
+        Route::post('ppe/types/{type}/toggle', [PpeAdminController::class, 'toggleType'])->name('admin.ppe.types.toggle');
+        Route::post('ppe/{issue}/replace', [PpeAdminController::class, 'replace'])->name('admin.ppe.replace');
+        Route::post('ppe/{issue}/close', [PpeAdminController::class, 'close'])->name('admin.ppe.close');
 
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');

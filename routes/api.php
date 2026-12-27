@@ -23,6 +23,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\PpeController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
@@ -68,6 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
+    Route::get('/ppe', [PpeController::class, 'index']);
     Route::post('/qr-codes', [QrCodeController::class, 'issue']);
     // Сканер в приложении: доступ выдают в админке, «Терминалы»
     Route::get('/scanner', [ScannerController::class, 'index']);

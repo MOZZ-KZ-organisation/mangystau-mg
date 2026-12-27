@@ -42,6 +42,7 @@ class CabinetRolesSeeder extends Seeder
         Permission::firstOrCreate(['key' => 'browse_briefing'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_employee_requests'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_medical_checks'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_ppe'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -49,7 +50,7 @@ class CabinetRolesSeeder extends Seeder
                 $keys[] = 'browse_media';
             }
             if ($name === 'safety') {
-                array_push($keys, 'browse_briefing', 'browse_medical_checks');
+                array_push($keys, 'browse_briefing', 'browse_medical_checks', 'browse_ppe');
             }
             if ($name === 'hr') {
                 $keys[] = 'browse_employee_requests';
@@ -68,11 +69,12 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.employee-requests', 'Заявки', 'voyager-documentation', 102, 'browse_employee_requests');
         $this->addMenuItem('admin.terminals', 'Терминалы', 'voyager-laptop', 103, 'browse_terminals');
         $this->addMenuItem('admin.medical-checks', 'Медосмотры', 'voyager-heart', 104, 'browse_medical_checks');
+        $this->addMenuItem('admin.ppe', 'СИЗ', 'voyager-umbrella', 105, 'browse_ppe');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика
