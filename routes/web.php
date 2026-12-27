@@ -5,6 +5,7 @@ use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\EmployeeRequestAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
+use App\Http\Controllers\CourseAdminController;
 use App\Http\Controllers\PpeAdminController;
 use App\Http\Controllers\TerminalAdminController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,16 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('ppe/types/{type}/toggle', [PpeAdminController::class, 'toggleType'])->name('admin.ppe.types.toggle');
         Route::post('ppe/{issue}/replace', [PpeAdminController::class, 'replace'])->name('admin.ppe.replace');
         Route::post('ppe/{issue}/close', [PpeAdminController::class, 'close'])->name('admin.ppe.close');
+
+        Route::get('courses', [CourseAdminController::class, 'index'])->name('admin.courses');
+        Route::post('courses', [CourseAdminController::class, 'store'])->name('admin.courses.store');
+        Route::get('courses/{course}', [CourseAdminController::class, 'show'])->name('admin.courses.show');
+        Route::post('courses/{course}', [CourseAdminController::class, 'update'])->name('admin.courses.update');
+        Route::post('courses/{course}/toggle', [CourseAdminController::class, 'toggle'])->name('admin.courses.toggle');
+        Route::post('courses/{course}/questions', [CourseAdminController::class, 'storeQuestion'])->name('admin.courses.questions');
+        Route::post('courses/{course}/questions/{question}/delete', [CourseAdminController::class, 'destroyQuestion'])->name('admin.courses.questions.destroy');
+        Route::post('courses/{course}/assign', [CourseAdminController::class, 'assign'])->name('admin.courses.assign');
+        Route::post('courses/{course}/unassign/{user}', [CourseAdminController::class, 'unassign'])->whereNumber('user')->name('admin.courses.unassign');
 
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');

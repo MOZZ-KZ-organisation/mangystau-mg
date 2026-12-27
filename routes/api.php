@@ -10,6 +10,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CanteenController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CouncilController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentSectionController;
@@ -70,6 +71,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
     Route::get('/ppe', [PpeController::class, 'index']);
+    Route::get('/courses', [CourseController::class, 'index']);
+    Route::get('/courses/{id}/file', [CourseController::class, 'file'])->whereNumber('id');
+    Route::post('/courses/{id}/attempts', [CourseController::class, 'attempt'])->whereNumber('id');
     Route::post('/qr-codes', [QrCodeController::class, 'issue']);
     // Сканер в приложении: доступ выдают в админке, «Терминалы»
     Route::get('/scanner', [ScannerController::class, 'index']);

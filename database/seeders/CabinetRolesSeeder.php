@@ -29,7 +29,6 @@ class CabinetRolesSeeder extends Seeder
             'dispatcher' => ['Диспетчер', ['alerts' => self::ALL]],
             'safety' => ['Охрана труда', ['labor_protection_sections' => self::ALL]],
             'support' => ['Служба поддержки', ['support_threads' => self::VIEW, 'users' => self::VIEW]],
-            // Разделы обучения ещё не сделаны
             'training' => ['Учебный центр', []],
             'publisher' => ['Оператор публикаций', array_fill_keys([
                 'news', 'news_posts', 'newspapers', 'stories', 'posts', 'announcements',
@@ -43,6 +42,7 @@ class CabinetRolesSeeder extends Seeder
         Permission::firstOrCreate(['key' => 'browse_employee_requests'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_medical_checks'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_ppe'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_courses'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -51,6 +51,9 @@ class CabinetRolesSeeder extends Seeder
             }
             if ($name === 'safety') {
                 array_push($keys, 'browse_briefing', 'browse_medical_checks', 'browse_ppe');
+            }
+            if ($name === 'training') {
+                $keys[] = 'browse_courses';
             }
             if ($name === 'hr') {
                 $keys[] = 'browse_employee_requests';
@@ -70,11 +73,12 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.terminals', 'Терминалы', 'voyager-laptop', 103, 'browse_terminals');
         $this->addMenuItem('admin.medical-checks', 'Медосмотры', 'voyager-heart', 104, 'browse_medical_checks');
         $this->addMenuItem('admin.ppe', 'СИЗ', 'voyager-umbrella', 105, 'browse_ppe');
+        $this->addMenuItem('admin.courses', 'Обучение', 'voyager-study', 106, 'browse_courses');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика
