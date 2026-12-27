@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** Проход или обед. Записи только добавляются */
+/** Проход, обед или предсменный осмотр. Записи только добавляются */
 class TerminalEvent extends Model
 {
     public const ACCEPTED = 'accepted';
     public const MEAL_USED = 'meal_used';
+    public const NO_CLEARANCE = 'no_clearance';
 
     public const RESULTS = [
         self::ACCEPTED => 'Принят',
@@ -19,6 +20,7 @@ class TerminalEvent extends Model
         'blocked' => 'Пропуск заблокирован',
         'revoked' => 'Телефон отвязан',
         self::MEAL_USED => 'Обед уже выдан',
+        self::NO_CLEARANCE => 'Нет допуска к смене',
         'own_code' => 'Сканировал сам себя',
         'no_access' => 'Не было доступа к сканеру',
     ];

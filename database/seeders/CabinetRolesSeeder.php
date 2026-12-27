@@ -41,6 +41,7 @@ class CabinetRolesSeeder extends Seeder
         // Нужно до цикла: права выдаются ролям охраны труда и кадров
         Permission::firstOrCreate(['key' => 'browse_briefing'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_employee_requests'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_medical_checks'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -48,7 +49,7 @@ class CabinetRolesSeeder extends Seeder
                 $keys[] = 'browse_media';
             }
             if ($name === 'safety') {
-                $keys[] = 'browse_briefing';
+                array_push($keys, 'browse_briefing', 'browse_medical_checks');
             }
             if ($name === 'hr') {
                 $keys[] = 'browse_employee_requests';
@@ -66,11 +67,12 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.briefing', 'Инструктажи', 'voyager-certificate', 101, 'browse_briefing');
         $this->addMenuItem('admin.employee-requests', 'Заявки', 'voyager-documentation', 102, 'browse_employee_requests');
         $this->addMenuItem('admin.terminals', 'Терминалы', 'voyager-laptop', 103, 'browse_terminals');
+        $this->addMenuItem('admin.medical-checks', 'Медосмотры', 'voyager-heart', 104, 'browse_medical_checks');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика

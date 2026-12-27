@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\TerminalEvent;
 use App\Models\UserDevice;
 use App\Models\WorkDay;
+use App\Support\Clearance;
 use App\Support\QrCode;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -57,6 +58,8 @@ class QrCodeController extends Controller
             'employee' => ['name' => $user->name, 'employee_number' => $user->employee_number],
             'pass' => $this->code(QrCode::PASS, $user->id, $now, $until, $key),
             'meals' => $meals,
+            // null — осмотра не было или он уже не действует
+            'clearance' => Clearance::of($user->id, $now),
         ]]);
     }
 

@@ -62,6 +62,16 @@ class TerminalAdminController extends Controller
         return $this->saved($terminal->blocked_at ? 'Планшет заблокирован' : 'Планшет разблокирован, получите для него новый код');
     }
 
+    public function clearance(Request $request, Terminal $terminal)
+    {
+        $this->allow($request);
+        $data = $request->validate(['clearance_rule' => ['required', Rule::in(array_keys(Terminal::CLEARANCE_RULES))]]);
+        abort_unless($terminal->type === 'gate', 404);
+        $terminal->update($data);
+
+        return $this->saved("Допуск к смене, {$terminal->name}: " . mb_strtolower(Terminal::CLEARANCE_RULES[$terminal->clearance_rule]));
+    }
+
     public function changePass(Request $request)
     {
         $this->allow($request);

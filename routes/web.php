@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\EmployeeRequestAdminController;
+use App\Http\Controllers\MedicalCheckAdminController;
 use App\Http\Controllers\TerminalAdminController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('terminals/scanners/{grant}/end', [TerminalAdminController::class, 'endGrant'])->name('admin.terminals.scanners.end');
         Route::post('terminals/{terminal}/code', [TerminalAdminController::class, 'code'])->name('admin.terminals.code');
         Route::post('terminals/{terminal}/toggle', [TerminalAdminController::class, 'toggle'])->name('admin.terminals.toggle');
+        Route::post('terminals/{terminal}/clearance', [TerminalAdminController::class, 'clearance'])->name('admin.terminals.clearance');
+        Route::get('medical_checks', [MedicalCheckAdminController::class, 'index'])->name('admin.medical-checks');
 
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');

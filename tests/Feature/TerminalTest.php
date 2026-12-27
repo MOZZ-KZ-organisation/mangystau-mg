@@ -492,7 +492,7 @@ class TerminalTest extends TestCase
         $this->assertFalse($hr->can('browse', $item));
         $this->assertTrue($it->can('browse', $item));
 
-        $this->actingAs($it)->post('/admin/terminals', ['name' => 'x', 'type' => 'medical'])->assertSessionHasErrors('type');
+        $this->actingAs($it)->post('/admin/terminals', ['name' => 'x', 'type' => 'other'])->assertSessionHasErrors('type');
         $this->post('/admin/terminals', ['name' => '<b>КПП</b>', 'type' => 'gate'])->assertRedirect('/admin/terminals');
         $code = session('terminal_code')['code'];
         $this->get('/admin/terminals')->assertSee($code)->assertSee('<b>КПП</b>')->assertDontSee('<b>КПП</b>', false);
@@ -520,5 +520,137 @@ class TerminalTest extends TestCase
         $this->assertDatabaseCount('user_devices', 0);
         $this->assertDatabaseCount('personal_access_tokens', 0);
         $this->assertDatabaseCount('revoked_qr_keys', 1);
+    }
+
+    private function examine(string $medic, string $pass, string $decision = 'allowed', array $data = []): string
+    {
+        return $this->scan($medic, $this->event($pass, $data + ['decision' => $decision]));
+    }
+
+    public function test_medical_check_gives_clearance_for_the_shift(): void
+    {
+        $pass = $this->codes()->assertJsonPath('data.clearance', null)->json('data.pass.code');
+        $gate = $this->terminal('gate');
+        $medic = $this->terminal('medical');
+        $enter = fn (string $direction = 'in') => $this->send($gate, $this->event($pass, ['direction' => $direction]))->json('data.0');
+
+        $this->assertSame(['accepted', 'none'], [$enter()['result'], $enter()['clearance']]);
+        $this->assertArrayNotHasKey('clearance', $enter('out'));
+
+        // Решение врач нажал через пять минут после сканирования
+        $shown = $this->event($pass, ['decision' => 'denied']);
+        $this->travel(5)->minutes();
+        $this->assertSame('accepted', $this->scan($medic, $shown));
+        $this->assertSame('denied', $enter()['clearance']);
+        $this->travel(5)->minutes();
+        $checkedAt = now()->getTimestamp();
+        $this->assertSame('accepted', $this->examine($medic, $pass));
+        $this->assertSame('allowed', $enter()['clearance']);
+        // Повтор старого события ничего не меняет
+        $this->scan($medic, $shown);
+        $this->assertSame('allowed', $enter()['clearance']);
+
+        $expected = ['decision' => 'allowed', 'checked_at' => $checkedAt, 'until' => $checkedAt + 14 * 3600];
+        $this->codes()->assertJsonPath('data.clearance', $expected);
+        $this->withToken($gate)->getJson('/api/terminal/sync')->assertJsonPath('data.clearance_rule', 'warn')
+            ->assertJsonPath('data.clearances', [['user_id' => $this->user->id] + $expected]);
+        foreach (['canteen', 'medical'] as $type) {
+            $this->withToken($this->terminal($type))->getJson('/api/terminal/sync')
+                ->assertJsonPath('data.clearance_rule', 'off')->assertJsonPath('data.clearances', []);
+        }
+
+        $this->travel(14)->hours();
+        $this->assertSame('none', $enter()['clearance']);
+        $this->codes()->assertJsonPath('data.clearance', null);
+    }
+
+    public function test_medical_check_needs_a_good_pass_and_a_decision(): void
+    {
+        $codes = $this->codes()->json('data');
+        $medic = $this->terminal('medical');
+        foreach ([[], ['decision' => null], ['decision' => 'maybe']] as $bad) {
+            $this->send($medic, $this->event($codes['pass']['code'], $bad))->assertUnprocessable();
+        }
+        $this->assertSame('wrong_kind', $this->examine($medic, $codes['meals'][0]['code']));
+        $this->user->forceFill(['pass_blocked_at' => now()])->save();
+        $this->assertSame('blocked', $this->examine($medic, $codes['pass']['code']));
+        $this->user->forceFill(['pass_blocked_at' => null])->save();
+        $this->codes()->assertJsonPath('data.clearance', null);
+
+        // На КПП решение не принимается
+        $this->scan($this->terminal('gate'), $this->event($codes['pass']['code'], ['decision' => 'allowed']));
+        $this->assertDatabaseMissing('terminal_events', ['result' => 'accepted', 'decision' => 'allowed']);
+        $this->codes()->assertJsonPath('data.clearance', null);
+    }
+
+    public function test_medic_scans_with_a_phone_but_not_own_code(): void
+    {
+        $point = Terminal::create(['name' => 'Медпункт', 'type' => 'medical']);
+        $pass = $this->codes()->json('data.pass.code');
+        $own = $this->device->issueToken($this->user);
+        $this->allowScan($point, $this->user);
+        $this->phoneScan($point, $own, $this->event($pass, ['decision' => 'allowed']))->assertJsonPath('data.0.result', 'own_code');
+        [$medic, $token] = $this->guard();
+        $this->phoneScan($point, $token, $this->event($pass, ['decision' => 'allowed']))->assertForbidden();
+        $this->codes()->assertJsonPath('data.clearance', null);
+
+        $this->allowScan($point, $medic);
+        $this->phoneScan($point, $token, $this->event($pass, ['decision' => 'allowed']))->assertJsonPath('data.0.result', 'accepted');
+        $this->codes()->assertJsonPath('data.clearance.decision', 'allowed');
+    }
+
+    public function test_gate_can_require_clearance(): void
+    {
+        $pass = $this->codes()->json('data.pass.code');
+        $gate = $this->terminal('gate');
+        $medic = $this->terminal('medical');
+        $place = Terminal::where('type', 'gate')->firstOrFail();
+        $enter = fn (array $data = []) => $this->send($gate, $this->event($pass, $data + ['direction' => 'in']))->json('data.0');
+
+        $place->update(['clearance_rule' => 'require']);
+        $this->assertSame(['no_clearance', 'none'], [$enter()['result'], $enter()['clearance']]);
+        $this->assertSame('accepted', $enter(['direction' => 'out'])['result']);
+        $this->travel(1)->minutes();
+        $this->examine($medic, $pass, 'denied');
+        $this->assertSame(['no_clearance', 'denied'], [$enter()['result'], $enter()['clearance']]);
+        $this->travel(1)->minutes();
+        $this->examine($medic, $pass);
+        $this->assertSame('accepted', $enter()['result']);
+
+        $place->update(['clearance_rule' => 'off']);
+        $this->assertArrayNotHasKey('clearance', $enter());
+        $this->withToken($gate)->getJson('/api/terminal/sync')->assertJsonPath('data.clearances', []);
+    }
+
+    public function test_medical_journal_and_gate_rule_in_admin(): void
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+        Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'A'])->permissions()
+            ->attach(Permission::firstOrCreate(['key' => 'browse_admin'], ['table_name' => null]));
+        $this->seed(CabinetRolesSeeder::class);
+        $pass = $this->codes()->json('data.pass.code');
+        $this->terminal('gate');
+        $this->examine($this->terminal('medical'), $pass, 'denied');
+        auth()->forgetGuards();
+        auth()->shouldUse('web');
+        $gate = Terminal::where('type', 'gate')->firstOrFail();
+        $point = Terminal::where('type', 'medical')->firstOrFail();
+
+        $this->actingAs($this->user('hr', 'hr'))->get('/admin/medical_checks')->assertForbidden();
+        $this->post("/admin/terminals/{$gate->id}/clearance", ['clearance_rule' => 'off'])->assertForbidden();
+        $safety = $this->user('safety', 'safety');
+        $this->assertTrue($safety->can('browse', new MenuItem(['route' => 'admin.medical-checks', 'url' => ''])));
+        $this->actingAs($safety)->get('/admin/medical_checks')->assertOk()->assertSee('Имя 100')->assertSee('label-danger', false);
+        $this->get('/admin/medical_checks?decision=allowed')->assertDontSee('Имя 100');
+        $this->get('/admin/medical_checks?number=100')->assertSee('Имя 100');
+        $this->get('/admin/medical_checks?number=101')->assertDontSee('Имя 100');
+        $this->get('/admin/medical_checks?date=2026-12-09')->assertSee('осмотров нет');
+        $this->get('/admin/terminals')->assertForbidden();
+
+        $this->actingAs($this->user('it', 'it'))->get('/admin/terminals')->assertOk()->assertSee('Осмотр')->assertDontSee('Не допущен');
+        $this->post("/admin/terminals/{$gate->id}/clearance", ['clearance_rule' => 'x'])->assertSessionHasErrors('clearance_rule');
+        $this->post("/admin/terminals/{$gate->id}/clearance", ['clearance_rule' => 'require'])->assertSessionHasNoErrors();
+        $this->assertSame('require', $gate->fresh()->clearance_rule);
+        $this->post("/admin/terminals/{$point->id}/clearance", ['clearance_rule' => 'off'])->assertNotFound();
     }
 }

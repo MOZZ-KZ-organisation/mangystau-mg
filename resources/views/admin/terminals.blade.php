@@ -20,6 +20,7 @@
     <div class="panel panel-bordered"><div class="panel-body table-responsive">
         <h4>Места и планшеты</h4>
         <p>Блокировка отключает на этом месте и планшет, и сканеры в телефонах. После разблокировки телефоны работают сразу, планшету нужен новый код.</p>
+        <p>«Допуск к смене» — что делает КПП на входе, если предсменный осмотр не пройден или сотрудник не допущен.</p>
         <form method="POST" action="{{ route('admin.terminals.store') }}" class="form-inline">
             @csrf
             <input name="name" class="form-control" style="width: 280px" placeholder="Название, например КПП-1" value="{{ old('name') }}" maxlength="100" required>
@@ -31,13 +32,26 @@
             <button class="btn btn-success">Добавить</button>
         </form>
         <table class="table table-hover">
-            <thead><tr><th>Название</th><th>Тип</th><th>Состояние</th><th>Связь с планшетом</th><th></th></tr></thead>
+            <thead><tr><th>Название</th><th>Тип</th><th>Состояние</th><th>Допуск к смене</th><th>Связь с планшетом</th><th></th></tr></thead>
             <tbody>
                 @forelse ($terminals as $t)
                     <tr>
                         <td>{{ $t->name }}</td>
                         <td>{{ \App\Models\Terminal::TYPES[$t->type] }}</td>
                         <td>{{ $t->blocked_at ? 'Заблокирован' : ($t->token_hash ? 'Работает' : 'Без планшета') }}</td>
+                        <td>
+                            @if ($t->type === 'gate')
+                                <form method="POST" action="{{ route('admin.terminals.clearance', $t) }}" class="form-inline">
+                                    @csrf
+                                    <select name="clearance_rule" class="form-control">
+                                        @foreach (\App\Models\Terminal::CLEARANCE_RULES as $key => $label)
+                                            <option value="{{ $key }}" @selected($t->clearance_rule === $key)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button class="btn btn-default">Сохранить</button>
+                                </form>
+                            @endif
+                        </td>
                         <td>{{ $t->last_seen_at?->format('d.m.Y H:i') ?? 'не было' }}</td>
                         <td>
                             @unless ($t->blocked_at)
@@ -47,7 +61,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5">Мест пока нет</td></tr>
+                    <tr><td colspan="6">Мест пока нет</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -106,7 +120,8 @@
         @endif
     </div></div>
     <div class="panel panel-bordered"><div class="panel-body table-responsive">
-        <h4>Проходы и обеды</h4>
+        <h4>Проходы, обеды и осмотры</h4>
+        <p>Решения медпункта видны только в разделе «Медосмотры».</p>
         <a class="btn btn-{{ $onlyProblems ? 'default' : 'primary' }}" href="{{ route('admin.terminals') }}">Все</a>
         <a class="btn btn-{{ $onlyProblems ? 'primary' : 'default' }}" href="{{ route('admin.terminals', ['problems' => 1]) }}">Пропущены без связи по негодному коду</a>
         <table class="table table-hover">
@@ -118,7 +133,7 @@
                         <td>{{ $e->terminal->name }}</td>
                         <td>{{ $e->scanned_by ? ($e->scanner->name ?? "№{$e->scanned_by}, удалён") : 'Планшет' }}</td>
                         <td>{{ $e->user ? "{$e->user->name} ({$e->user->employee_number})" : ($e->user_id ? "№{$e->user_id}, удалён" : 'неизвестен') }}</td>
-                        <td>{{ $e->terminal->type === 'canteen' ? 'Обед' : ['in' => 'Вход', 'out' => 'Выход'][$e->direction] ?? 'Проход' }}</td>
+                        <td>{{ $e->terminal->type !== 'gate' ? ['canteen' => 'Обед', 'medical' => 'Осмотр'][$e->terminal->type] : ['in' => 'Вход', 'out' => 'Выход'][$e->direction] ?? 'Проход' }}</td>
                         <td>{{ \App\Models\TerminalEvent::RESULTS[$e->result] }}{{ $e->is_offline ? ', без связи' : '' }}</td>
                     </tr>
                 @empty

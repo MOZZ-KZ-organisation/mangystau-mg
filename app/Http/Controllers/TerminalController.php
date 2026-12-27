@@ -8,15 +8,17 @@ use App\Models\Terminal;
 use App\Models\TerminalEvent;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Clearance;
 use App\Support\QrCode;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
-/** API планшетов на КПП и в столовой. Сканер в приложении сотрудника работает через те же методы */
+/** API планшетов на КПП, в столовой и медпункте. Сканер в приложении сотрудника работает через те же методы */
 class TerminalController extends Controller
 {
     /** Какой код принимает терминал */
-    private const KINDS = ['gate' => QrCode::PASS, 'canteen' => QrCode::MEAL];
+    private const KINDS = ['gate' => QrCode::PASS, 'canteen' => QrCode::MEAL, 'medical' => QrCode::PASS];
 
     public function activate(Request $request)
     {
@@ -58,12 +60,16 @@ class TerminalController extends Controller
             'used_meals' => $terminal->type === 'canteen'
                 ? TerminalEvent::whereNotNull('meal_key')->where('scanned_at', '>', now()->subDays(2))->orderBy('id')->pluck('meal_key')
                 : [],
+            // Допуск к смене нужен только КПП, который его проверяет
+            'clearance_rule' => $this->clearanceRule($terminal),
+            'clearances' => $this->clearanceRule($terminal) === 'off' ? [] : Clearance::all(),
         ]]);
     }
 
     /** Событие со связью и очередь, накопленная без связи. Повтор безопасен */
     public function events(Request $request)
     {
+        $terminal = $this->terminal($request);
         $data = $request->validate([
             'events' => 'required|array|min:1|max:100',
             'events.*.id' => 'required|uuid',
@@ -71,14 +77,16 @@ class TerminalController extends Controller
             'events.*.scanned_at' => 'required|integer|min:1|max:4000000000',
             'events.*.is_offline' => 'required|boolean',
             'events.*.direction' => 'nullable|in:in,out',
+            // Время сканирования — когда показали код, решение врач может нажать и позже
+            'events.*.decision' => [Rule::requiredIf($terminal->type === 'medical'), 'nullable', Rule::in(array_keys(Clearance::DECISIONS))],
         ]);
-        $terminal = $this->terminal($request);
         $scanner = $request->attributes->get('scanner');
 
         return response()->json(['data' => array_map(function (array $event) use ($terminal, $scanner) {
             $saved = $this->save($terminal, $event, $scanner);
 
-            return ['id' => $event['id'], 'result' => $saved->result, 'user_id' => $saved->user_id];
+            return ['id' => $event['id'], 'result' => $saved->result, 'user_id' => $saved->user_id]
+                + $this->clearanceOf($terminal, $saved);
         }, array_values($data['events']))]);
     }
 
@@ -93,6 +101,10 @@ class TerminalController extends Controller
         $code = QrCode::verify($event['code'], QrCode::publicKey(), $event['scanned_at']);
         $result = $scanner ? $this->checkScanner($terminal, $scanner, $event, $code, $scannedAt) : null;
         $result ??= $this->check($terminal, $code, $scannedAt);
+        if ($result === TerminalEvent::ACCEPTED && $this->clearanceRule($terminal) === 'require' && ($event['direction'] ?? null) !== 'out'
+            && Clearance::statusOf($code['user_id'], $scannedAt) !== Clearance::ALLOWED) {
+            $result = TerminalEvent::NO_CLEARANCE;
+        }
         $isMeal = $result === TerminalEvent::ACCEPTED && $terminal->type === 'canteen';
         $row = [
             'terminal_id' => $terminal->id,
@@ -101,6 +113,7 @@ class TerminalController extends Controller
             'scanned_by' => $scanner?->id,
             'direction' => $event['direction'] ?? null,
             'result' => $result,
+            'decision' => $terminal->type === 'medical' ? $event['decision'] : null,
             'is_offline' => $event['is_offline'],
             'meal_key' => $isMeal ? TerminalEvent::mealKey($code['user_id'], QrCode::shiftDate($code['from'])) : null,
             'scanned_at' => $scannedAt,
@@ -149,6 +162,20 @@ class TerminalController extends Controller
         return RevokedQrKey::where('qr_key', $code['device_key'])->where('revoked_at', '<=', $scannedAt)->exists()
             ? 'revoked'
             : TerminalEvent::ACCEPTED;
+    }
+
+    /** Охраннику: допущен ли сотрудник к смене. На выходе допуск не нужен */
+    private function clearanceOf(Terminal $terminal, TerminalEvent $event): array
+    {
+        $isChecked = $this->clearanceRule($terminal) !== 'off' && $event->direction !== 'out'
+            && in_array($event->result, [TerminalEvent::ACCEPTED, TerminalEvent::NO_CLEARANCE], true);
+
+        return $isChecked ? ['clearance' => Clearance::statusOf($event->user_id, $event->scanned_at)] : [];
+    }
+
+    private function clearanceRule(Terminal $terminal): string
+    {
+        return $terminal->type === 'gate' ? $terminal->clearance_rule : 'off';
     }
 
     private function terminal(Request $request): Terminal
