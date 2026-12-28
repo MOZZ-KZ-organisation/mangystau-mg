@@ -25,6 +25,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewspaperController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\MapObjectController;
 use App\Http\Controllers\PpeController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\StoryController;
@@ -74,6 +75,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
     Route::get('/ppe', [PpeController::class, 'index']);
+    Route::get('/map-objects', [MapObjectController::class, 'index']);
     Route::get('/courses', [CourseController::class, 'index']);
     Route::get('/courses/{id}/file', [CourseController::class, 'file'])->whereNumber('id');
     Route::post('/courses/{id}/attempts', [CourseController::class, 'attempt'])->whereNumber('id');

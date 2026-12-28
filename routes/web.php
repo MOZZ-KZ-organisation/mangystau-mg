@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\EmployeeRequestAdminController;
+use App\Http\Controllers\MapObjectAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
 use App\Http\Controllers\CourseAdminController;
 use App\Http\Controllers\PpeAdminController;
@@ -58,6 +59,12 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('courses/{course}/toggle', [CourseAdminController::class, 'toggle'])->name('admin.courses.toggle');
         Route::post('courses/{course}/questions', [CourseAdminController::class, 'storeQuestion'])->name('admin.courses.questions');
         Route::post('courses/{course}/questions/{question}/delete', [CourseAdminController::class, 'destroyQuestion'])->name('admin.courses.questions.destroy');
+
+        Route::get('map_objects', [MapObjectAdminController::class, 'index'])->name('admin.map-objects');
+        Route::post('map_objects', [MapObjectAdminController::class, 'store'])->name('admin.map-objects.store');
+        Route::get('map_objects/{object}', [MapObjectAdminController::class, 'edit'])->name('admin.map-objects.edit');
+        Route::post('map_objects/{object}', [MapObjectAdminController::class, 'update'])->name('admin.map-objects.update');
+        Route::post('map_objects/{object}/toggle', [MapObjectAdminController::class, 'toggle'])->name('admin.map-objects.toggle');
         Route::post('courses/{course}/assign', [CourseAdminController::class, 'assign'])->name('admin.courses.assign');
         Route::post('courses/{course}/unassign/{user}', [CourseAdminController::class, 'unassign'])->whereNumber('user')->name('admin.courses.unassign');
 

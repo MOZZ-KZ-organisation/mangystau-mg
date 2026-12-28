@@ -44,11 +44,12 @@ class CabinetRolesSeeder extends Seeder
         Permission::firstOrCreate(['key' => 'browse_ppe'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_courses'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_sos'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_map_objects'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
             if ($name === 'publisher') {
-                $keys[] = 'browse_media';
+                array_push($keys, 'browse_media', 'browse_map_objects');
             }
             if ($name === 'safety') {
                 array_push($keys, 'browse_briefing', 'browse_medical_checks', 'browse_ppe');
@@ -79,11 +80,12 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.medical-checks', 'Медосмотры', 'voyager-heart', 104, 'browse_medical_checks');
         $this->addMenuItem('admin.ppe', 'СИЗ', 'voyager-umbrella', 105, 'browse_ppe');
         $this->addMenuItem('admin.courses', 'Обучение', 'voyager-study', 106, 'browse_courses');
+        $this->addMenuItem('admin.map-objects', 'Карта объектов', 'voyager-location', 107, 'browse_map_objects');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos', 'browse_map_objects'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика
