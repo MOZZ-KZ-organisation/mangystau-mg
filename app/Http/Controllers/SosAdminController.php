@@ -15,7 +15,11 @@ class SosAdminController extends Controller
             ->orderByRaw('closed_at IS NOT NULL, accepted_at IS NOT NULL')
             ->latest('id')->paginate(30);
 
-        return view('admin.sos', ['signals' => $signals]);
+        return view('admin.sos', [
+            'signals' => $signals,
+            // По всем страницам, а не только по открытой: по этому числу включается звук
+            'newCount' => SosSignal::whereNull('accepted_at')->whereNull('closed_at')->count(),
+        ]);
     }
 
     public function accept(Request $request, SosSignal $sos)

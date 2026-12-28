@@ -18,7 +18,9 @@ class SosController extends Controller
             'pressed_at' => 'nullable|date',
         ]);
         if (! empty($data['pressed_at'])) {
-            $data['pressed_at'] = Carbon::parse($data['pressed_at'])->setTimezone(config('app.timezone'));
+            $pressedAt = Carbon::parse($data['pressed_at'])->setTimezone(config('app.timezone'));
+            // Часы телефона могут быть сбиты: сигнал из-за этого терять нельзя
+            $data['pressed_at'] = $pressedAt->isFuture() || $pressedAt->lt(now()->subYear()) ? null : $pressedAt;
         }
 
         // Повторная отправка из очереди с тем же client_id не создаёт второй сигнал
@@ -26,6 +28,10 @@ class SosController extends Controller
             ['user_id' => $request->user()->id, 'client_id' => $data['client_id']],
             $data
         );
+        // Сигнал уходит сразу, а координаты телефон может найти позже
+        if (! $signal->wasRecentlyCreated && $signal->latitude === null && isset($data['latitude'])) {
+            $signal->update(['latitude' => $data['latitude'], 'longitude' => $data['longitude']]);
+        }
 
         return response()->json($this->present($signal), $signal->wasRecentlyCreated ? 201 : 200);
     }
