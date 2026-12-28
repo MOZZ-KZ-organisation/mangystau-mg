@@ -8,6 +8,7 @@ use App\Http\Controllers\MapObjectAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
 use App\Http\Controllers\CourseAdminController;
 use App\Http\Controllers\PpeAdminController;
+use App\Http\Controllers\ProductionAdminController;
 use App\Http\Controllers\TerminalAdminController;
 use App\Http\Controllers\SosAdminController;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +60,13 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('courses/{course}/toggle', [CourseAdminController::class, 'toggle'])->name('admin.courses.toggle');
         Route::post('courses/{course}/questions', [CourseAdminController::class, 'storeQuestion'])->name('admin.courses.questions');
         Route::post('courses/{course}/questions/{question}/delete', [CourseAdminController::class, 'destroyQuestion'])->name('admin.courses.questions.destroy');
+
+        Route::get('production', [ProductionAdminController::class, 'index'])->name('admin.production');
+        Route::post('production', [ProductionAdminController::class, 'store'])->name('admin.production.store');
+        Route::post('production/delete', [ProductionAdminController::class, 'destroy'])->name('admin.production.destroy');
+        Route::post('production/sites', [ProductionAdminController::class, 'storeSite'])->name('admin.production.sites');
+        Route::post('production/sites/{site}', [ProductionAdminController::class, 'updateSite'])->name('admin.production.sites.update');
+        Route::post('production/sites/{site}/toggle', [ProductionAdminController::class, 'toggleSite'])->name('admin.production.sites.toggle');
 
         Route::get('map_objects', [MapObjectAdminController::class, 'index'])->name('admin.map-objects');
         Route::post('map_objects', [MapObjectAdminController::class, 'store'])->name('admin.map-objects.store');

@@ -27,6 +27,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\MapObjectController;
 use App\Http\Controllers\PpeController;
+use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\SubdivisionController;
@@ -76,6 +77,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
     Route::get('/ppe', [PpeController::class, 'index']);
     Route::get('/map-objects', [MapObjectController::class, 'index']);
+    Route::get('/production', [ProductionController::class, 'index']);
     Route::get('/courses', [CourseController::class, 'index']);
     Route::get('/courses/{id}/file', [CourseController::class, 'file'])->whereNumber('id');
     Route::post('/courses/{id}/attempts', [CourseController::class, 'attempt'])->whereNumber('id');
