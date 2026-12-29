@@ -25,6 +25,7 @@ class User extends \TCG\Voyager\Models\User
     ];
 
     protected $hidden = [
+        'two_factor_secret',
         'password',
         'remember_token',
     ];

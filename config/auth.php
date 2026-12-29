@@ -112,4 +112,7 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // Второй фактор в админке для ролей admin, it, hr
+    'admin_2fa' => env('ADMIN_2FA', false),
+
 ];

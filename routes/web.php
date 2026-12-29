@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\SecondFactorController;
 use App\Http\Controllers\EmployeeRequestAdminController;
 use App\Http\Controllers\MapObjectAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
@@ -21,6 +22,9 @@ Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
     // Только для вошедших в админку
     Route::middleware('admin.user')->group(function () {
+        Route::get('second-factor', [SecondFactorController::class, 'show'])->name('admin.second-factor');
+        Route::post('second-factor', [SecondFactorController::class, 'verify'])->middleware('throttle:5,1');
+
         Route::get('sos', [SosAdminController::class, 'index'])->name('admin.sos');
         Route::post('sos/{sos}/accept', [SosAdminController::class, 'accept'])->name('admin.sos.accept');
         Route::post('sos/{sos}/close', [SosAdminController::class, 'close'])->name('admin.sos.close');
