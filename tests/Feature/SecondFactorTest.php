@@ -49,6 +49,18 @@ class SecondFactorTest extends TestCase
         $this->assertNotSame(route('admin.second-factor'), $this->get('/admin/audit')->headers->get('Location'));
     }
 
+    public function test_logout_forgets_the_key_and_the_confirmation(): void
+    {
+        config(['auth.admin_2fa' => true]);
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $user = $this->user('admin');
+        $this->actingAs($user)->withSession(['second_factor' => $user->id, 'second_factor_new' => 'ABC']);
+
+        $this->post('/admin/logout')->assertRedirect(route('voyager.login'))
+            ->assertSessionMissing('second_factor')->assertSessionMissing('second_factor_new');
+        $this->assertGuest();
+    }
+
     public function test_other_roles_and_disabled_setting_are_not_affected(): void
     {
         $this->actingAs($this->user('admin'))->get('/admin/second-factor')->assertOk();

@@ -1,54 +1,56 @@
-@extends('voyager::auth.master')
-
-@section('pre_css')
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="none">
+    <title>Подтверждение входа</title>
     <style>
-        /* Страница с ключом длиннее формы входа: не поднимаем её выше экрана */
-        body.login .login-container { position: static; margin: 0 auto; padding: 40px 30px; max-width: 440px; }
-        .tfa-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-        body.login .login-container p.tfa-hint { color: #666; margin-bottom: 18px; text-transform: none; font-weight: 400; font-size: 14px; line-height: 1.5; }
-        .tfa-key { background: #f5f8fa; border: 1px solid #e4eaec; border-radius: 4px; padding: 14px; margin-bottom: 18px; }
-        .tfa-key strong { display: block; font-family: monospace; font-size: 17px; letter-spacing: 1px; margin: 4px 0; }
-        .tfa-code { font-size: 26px !important; letter-spacing: 10px; text-align: center; height: 40px !important; }
-        .tfa-logout { background: none; border: 0; color: #777; padding: 0; margin-top: 16px; text-decoration: underline; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            font-family: "Open Sans", Arial, sans-serif; color: #1f2d3d; line-height: 1.5;
+            background: #16324f url('{{ Voyager::image(Voyager::setting('admin.bg_image'), voyager_asset('images/bg.jpg')) }}') center / cover fixed;
+        }
+        .wrap { display: table; width: 100%; height: 100%; }
+        .cell { display: table-cell; vertical-align: middle; padding: 24px 12px; }
+        .card { max-width: 420px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 32px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); text-align: center; }
+        h1 { font-size: 22px; margin: 0 0 12px; }
+        p { margin: 0 0 16px; font-size: 15px; }
+        .key { background: #eef5fb; border: 1px solid #cfe2f3; border-radius: 6px; padding: 14px; margin-bottom: 16px; font-size: 14px; }
+        .key strong { display: block; font-family: Consolas, monospace; font-size: 18px; margin: 6px 0; }
+        input, button { display: block; width: 100%; box-sizing: border-box; border-radius: 6px; font-family: inherit; }
+        input { border: 2px solid #9bb4cc; padding: 10px; font-size: 28px; letter-spacing: 10px; text-align: center; margin-bottom: 14px; }
+        input:focus { border-color: #1b8fd6; outline: none; }
+        button { border: 2px solid #1b8fd6; background: #1b8fd6; color: #fff; padding: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button.secondary { background: #fff; color: #1b8fd6; margin-top: 10px; }
+        .error { background: #fdecea; color: #b3261e; border-radius: 6px; padding: 10px; }
     </style>
-@endsection
+</head>
+<body>
+<div class="wrap"><div class="cell"><div class="card">
+    <h1>Подтверждение входа</h1>
 
-@section('content')
-    <div class="login-container">
-        <div class="tfa-title">Подтверждение входа</div>
+    @if ($newSecret)
+        <p>Первая настройка. Установите Google Authenticator на телефон, нажмите «+» и выберите «Ввести ключ настройки».</p>
+        <div class="key">
+            Аккаунт: {{ $email }}
+            <strong>{{ trim(chunk_split($newSecret, 4, ' ')) }}</strong>
+            Тип ключа: по времени
+        </div>
+    @endif
 
-        @if ($newSecret)
-            <p class="tfa-hint">Первая настройка. Установите Google Authenticator на телефон, нажмите «+» и выберите «Ввести ключ настройки».</p>
-            <div class="tfa-key">
-                Аккаунт: {{ $email }}
-                <strong>{{ trim(chunk_split($newSecret, 4, ' ')) }}</strong>
-                Тип ключа: по времени
-            </div>
-        @endif
+    <p>Введите 6 цифр из приложения-аутентификатора.</p>
+    @error('code') <p class="error">{{ $message }}</p> @enderror
 
-        <p class="tfa-hint">Введите 6 цифр из приложения-аутентификатора.</p>
-
-        <form method="POST" action="{{ route('admin.second-factor') }}">
-            @csrf
-            <div class="form-group form-group-default">
-                <label for="code">Код</label>
-                <div class="controls">
-                    <input id="code" name="code" class="form-control tfa-code" inputmode="numeric"
-                           autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required autofocus>
-                </div>
-            </div>
-            <button type="submit" class="btn btn-block login-button">Подтвердить</button>
-        </form>
-
-        <div style="clear:both"></div>
-
-        @error('code')
-            <div class="alert alert-red">{{ $message }}</div>
-        @enderror
-
-        <form method="POST" action="{{ route('voyager.logout') }}">
-            @csrf
-            <button type="submit" class="tfa-logout">Выйти</button>
-        </form>
-    </div>
-@endsection
+    <form method="POST" action="{{ route('admin.second-factor') }}">
+        @csrf
+        <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" aria-label="Код" required autofocus>
+        <button type="submit">Подтвердить</button>
+    </form>
+    <form method="POST" action="{{ route('voyager.logout') }}">
+        @csrf
+        <button type="submit" class="secondary">Выйти</button>
+    </form>
+</div></div></div>
+</body>
+</html>

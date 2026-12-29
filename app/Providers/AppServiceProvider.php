@@ -31,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
         // Журнал аудита: входы и изменения данных
         Event::listen(Login::class, fn (Login $e) => Audit::write('login', null, ['guard' => $e->guard], $e->user->getAuthIdentifier()));
         Event::listen(Logout::class, fn (Logout $e) => Audit::write('logout', null, [], $e->user?->getAuthIdentifier()));
+        // Выход не очищает сессию целиком, а отметку второго фактора оставлять нельзя
+        Event::listen(Logout::class, fn () => request()->hasSession()
+            && request()->session()->forget(['second_factor', 'second_factor_new']));
         Event::listen(Failed::class, fn (Failed $e) => Audit::write('login_failed', null, ['email' => $e->credentials['email'] ?? null]));
         foreach (['created', 'updated', 'deleted'] as $action) {
             Event::listen("eloquent.$action: *", fn (string $event, array $data) => Audit::model($action, $data[0]));
