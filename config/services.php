@@ -44,4 +44,7 @@ return [
         'consent_version' => env('CONSENT_VERSION', '1'),
     ],
 
+    // Выдуманные расчётные листы и документы, пока системы заказчика не подключены
+    'demo_data' => env('DEMO_DATA', false),
+
 ];

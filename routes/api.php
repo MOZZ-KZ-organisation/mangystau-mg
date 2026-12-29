@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\IntegrationStubController;
 use App\Http\Controllers\SosController;
 use App\Http\Controllers\BriefingController;
 use App\Http\Controllers\ActivationController;
@@ -72,6 +73,13 @@ Route::middleware(AuthenticateTerminal::class)->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/sos', [SosController::class, 'store'])->middleware('throttle:30,1');
     Route::get('/sos/{sos}', [SosController::class, 'show']);
+    // До подключения систем заказчика: демо-данные и push без отправки
+    Route::get('/payslips', [IntegrationStubController::class, 'payslips']);
+    Route::get('/leave-balance', [IntegrationStubController::class, 'leaveBalance']);
+    Route::get('/edo/documents', [IntegrationStubController::class, 'documents']);
+    Route::post('/edo/documents/{id}/acknowledge', [IntegrationStubController::class, 'acknowledge']);
+    Route::post('/push-token', [IntegrationStubController::class, 'savePushToken']);
+    Route::delete('/push-token', [IntegrationStubController::class, 'deletePushToken']);
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
