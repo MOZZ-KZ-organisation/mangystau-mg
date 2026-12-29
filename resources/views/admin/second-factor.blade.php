@@ -23,6 +23,9 @@
         input:focus { border-color: #1b8fd6; outline: none; }
         button { border: 2px solid #1b8fd6; background: #1b8fd6; color: #fff; padding: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
         button.secondary { background: #fff; color: #1b8fd6; margin-top: 10px; }
+        #qr { width: 220px; margin: 0 auto 16px; }
+        #qr svg { display: block; width: 100%; height: auto; }
+        summary { cursor: pointer; }
         .error { background: #fdecea; color: #b3261e; border-radius: 6px; padding: 10px; }
     </style>
 </head>
@@ -31,12 +34,14 @@
     <h1>Подтверждение входа</h1>
 
     @if ($newSecret)
-        <p>Первая настройка. Установите Google Authenticator на телефон, нажмите «+» и выберите «Ввести ключ настройки».</p>
-        <div class="key">
+        <p>Первая настройка. Откройте Google Authenticator на телефоне, нажмите «+», выберите «Сканировать QR-код».</p>
+        <div id="qr" data-uri="otpauth://totp/{{ rawurlencode('Mangystau MG:' . $email) }}?secret={{ $newSecret }}&issuer={{ rawurlencode('Mangystau MG') }}"></div>
+        <details class="key">
+            <summary>Не получается отсканировать? Ввести ключ вручную</summary>
             Аккаунт: {{ $email }}
             <strong>{{ trim(chunk_split($newSecret, 4, ' ')) }}</strong>
             Тип ключа: по времени
-        </div>
+        </details>
     @endif
 
     <p>Введите 6 цифр из приложения-аутентификатора.</p>
@@ -52,5 +57,16 @@
         <button type="submit" class="secondary">Выйти</button>
     </form>
 </div></div></div>
+@if ($newSecret)
+    <!-- Скрипт лежит на нашем сервере: ключ никуда не отправляется -->
+    <script src="{{ asset('js/qrcode-generator-1.4.4.js') }}"></script>
+    <script>
+        var box = document.getElementById('qr');
+        var qr = qrcode(0, 'M');
+        qr.addData(box.getAttribute('data-uri'));
+        qr.make();
+        box.innerHTML = qr.createSvgTag({cellSize: 4, margin: 8, scalable: true});
+    </script>
+@endif
 </body>
 </html>

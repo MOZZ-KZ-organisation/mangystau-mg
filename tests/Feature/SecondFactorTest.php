@@ -38,8 +38,9 @@ class SecondFactorTest extends TestCase
         $this->actingAs($this->user('admin'));
 
         $this->get('/admin/audit')->assertRedirect(route('admin.second-factor'));
-        $this->get('/admin/second-factor')->assertOk();
+        $page = $this->get('/admin/second-factor')->assertOk();
         $secret = session('second_factor_new');
+        $page->assertSee("secret=$secret", false);
         $this->post('/admin/second-factor', ['code' => '000000'])->assertSessionHasErrors('code');
         $this->post('/admin/second-factor', ['code' => Totp::code($secret, intdiv(now()->getTimestamp(), 30))])
             ->assertRedirect('/admin');
