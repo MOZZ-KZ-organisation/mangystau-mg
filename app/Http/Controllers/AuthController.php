@@ -33,7 +33,8 @@ class AuthController extends Controller
     public function login(LoginRequest $request)
     {
         $credentials = $request->validated();
-        if (!Auth::attempt($credentials)) {
+        // Ответ такой же, как при неверном пароле
+        if (!Auth::attempt($credentials + [fn ($query) => $query->whereNull('access_blocked_at')])) {
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
         $user = $request->user();
@@ -64,7 +65,9 @@ class AuthController extends Controller
                 'expires_at' => Carbon::now()->addMinutes(10),
             ]
         );
-        Mail::to($request->email)->queue(new OtpMail($code));
+        if (User::where('email', $email)->whereNull('access_blocked_at')->exists()) {
+            Mail::to($request->email)->queue(new OtpMail($code));
+        }
         return response()->json(['message' => 'Код отправлен на вашу почту.']);
     }
 
@@ -79,7 +82,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Неверный код или код истек.'], 400);
         }
         $verification->delete();
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)->whereNull('access_blocked_at')->first();
         if (!$user) {
             return response()->json(['message' => 'NOT_FOUND'], 404);
         }

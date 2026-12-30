@@ -17,7 +17,9 @@ class UserResource extends JsonResource
             'birth_date' => $this->birth_date?->format('Y-m-d'),
             'employee_number' => $this->employee_number,
             'role' => $this->role?->name,
-            'subdivision' => $this->subdivision?->name
+            'subdivision' => $this->subdivision?->name,
+            // Ждут подтверждения кадрами; null — контакт не меняется
+            'pending_contacts' => $this->pendingContacts()->first()?->only('phone', 'email'),
         ];
     }
 }

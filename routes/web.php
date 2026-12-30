@@ -4,6 +4,8 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\SecondFactorController;
+use App\Http\Controllers\ContactChangeAdminController;
+use App\Http\Controllers\EmployeeAccessAdminController;
 use App\Http\Controllers\EmployeeRequestAdminController;
 use App\Http\Controllers\MapObjectAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
@@ -36,6 +38,10 @@ Route::group(['prefix' => 'admin'], function () {
 
         // Подчёркивание нужно: Voyager ищет право пункта меню по адресу (browse_employee_requests)
         Route::get('employee_requests', [EmployeeRequestAdminController::class, 'index'])->name('admin.employee-requests');
+        Route::get('contact_changes', [ContactChangeAdminController::class, 'index'])->name('admin.contact-changes');
+        Route::post('contact_changes/{change}', [ContactChangeAdminController::class, 'decide'])->name('admin.contact-changes.decide');
+        Route::get('employee_access', [EmployeeAccessAdminController::class, 'index'])->name('admin.employee-access');
+        Route::post('employee_access', [EmployeeAccessAdminController::class, 'change'])->name('admin.employee-access.change');
         Route::get('managers', [EmployeeRequestAdminController::class, 'managers'])->name('admin.managers');
         Route::post('managers', [EmployeeRequestAdminController::class, 'setPersonalManager'])->name('admin.managers.personal');
         Route::post('managers/subdivisions/{subdivision}', [EmployeeRequestAdminController::class, 'setSubdivisionManager'])->name('admin.managers.subdivision');
