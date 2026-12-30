@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\SendPushToAll;
+use App\Jobs\SendPush;
 use App\Models\Briefing;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -27,7 +27,7 @@ class BriefingAdminController extends Controller
             'valid_days' => 'nullable|integer|min:1|max:3650',
         ]));
 
-        SendPushToAll::dispatch('Новый инструктаж', $briefing->title_ru);
+        SendPush::toAll(['ru' => 'Новый инструктаж', 'kz' => 'Жаңа нұсқама'], ['ru' => $briefing->title_ru, 'kz' => $briefing->title_kz], 'briefings');
 
         return back()->with(['message' => 'Инструктаж добавлен', 'alert-type' => 'success']);
     }

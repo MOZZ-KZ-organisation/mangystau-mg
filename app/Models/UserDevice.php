@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class UserDevice extends Model
@@ -38,6 +39,8 @@ class UserDevice extends Model
             RevokedQrKey::add($this->qr_key);
         }
         $this->tokens()->delete();
+        // На утерянный телефон не должны приходить уведомления
+        DB::table('push_tokens')->where('device_id', $this->id)->delete();
         $this->delete();
     }
 

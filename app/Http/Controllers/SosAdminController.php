@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPush;
 use App\Models\SosSignal;
 use Illuminate\Http\Request;
 
@@ -27,6 +28,8 @@ class SosAdminController extends Controller
         $this->allow($request);
         if ($sos->status() === 'new') {
             $sos->update(['accepted_at' => now(), 'accepted_by' => $request->user()->id]);
+            SendPush::toUsers([$sos->user_id], ['ru' => 'Диспетчер принял сигнал', 'kz' => 'Диспетчер белгіні қабылдады'],
+                ['ru' => 'Оставайтесь на связи', 'kz' => 'Байланыста болыңыз'], 'sos');
         }
 
         return back();

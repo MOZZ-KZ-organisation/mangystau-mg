@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\UserDevice;
 use App\Support\Integrations\DemoEdo;
 use App\Support\Integrations\DemoErp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class IntegrationStubController extends Controller
 {
@@ -48,12 +50,14 @@ class IntegrationStubController extends Controller
 
     public function savePushToken(Request $request)
     {
-        $data = $request->validate(['token' => 'required|string|max:500', 'platform' => 'required|in:ios,android']);
+        $data = $request->validate(['token' => 'required|string|max:500', 'platform' => 'required|in:ios,android', 'locale' => 'nullable|in:ru,kz']);
+        $access = $request->user()->currentAccessToken();
+        $device = $access instanceof PersonalAccessToken ? UserDevice::ofToken($access) : null;
 
         // Один телефон принадлежит тому, кто вошёл в него последним
         DB::table('push_tokens')->updateOrInsert(
             ['token_hash' => hash('sha256', $data['token'])],
-            $data + ['user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]
+            ['locale' => $data['locale'] ?? 'ru', 'device_id' => $device?->id] + $data + ['user_id' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]
         );
 
         return response()->json(['message' => 'OK']);

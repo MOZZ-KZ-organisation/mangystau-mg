@@ -2,6 +2,9 @@
 
 namespace App\Support\Integrations;
 
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -11,13 +14,28 @@ use RuntimeException;
 /** Push через Firebase Cloud Messaging. Без файла ключа сообщения только пишутся в лог */
 class Push
 {
+    /** Одновременных запросов к Firebase */
+    private const PARALLEL = 20;
+
     /** Возвращает число телефонов, для которых сообщение принято (или записано в лог) */
     public function send(int $userId, string $title, string $body): int
     {
-        $tokens = DB::table('push_tokens')->where('user_id', $userId)->pluck('token', 'id');
+        $tokens = DB::table('push_tokens')->where('user_id', $userId)->orderBy('id')->get();
+
+        return $this->sendTo($tokens, ['ru' => $title], ['ru' => $body]);
+    }
+
+    /**
+     * Каждый телефон получает текст на своём языке.
+     *
+     * @param Collection $tokens строки push_tokens
+     * @param array{ru: string, kz?: ?string} $title
+     */
+    public function sendTo(Collection $tokens, array $title, array $body, ?string $route = null): int
+    {
         $key = $this->key();
         if (! $key) {
-            Log::info("PUSH (заглушка) user=$userId devices={$tokens->count()}: $title — $body");
+            Log::info("PUSH (заглушка) devices={$tokens->count()}: {$title['ru']} — {$body['ru']}");
 
             return $tokens->count();
         }
@@ -26,23 +44,40 @@ class Push
         }
 
         $access = $this->accessToken($key);
+        $url = "https://fcm.googleapis.com/v1/projects/{$key['project_id']}/messages:send";
         $sent = 0;
-        foreach ($tokens as $id => $token) {
-            $response = Http::withToken($access)->timeout(10)->post(
-                "https://fcm.googleapis.com/v1/projects/{$key['project_id']}/messages:send",
-                ['message' => ['token' => $token, 'notification' => ['title' => $title, 'body' => $body]]]
-            );
-            if ($response->successful()) {
-                $sent++;
-            } elseif ($response->status() === 404) {
-                // Приложение удалено или токен устарел
-                DB::table('push_tokens')->where('id', $id)->delete();
-            } else {
-                Log::warning('PUSH не отправлен: ' . $response->status() . ' ' . $response->json('error.message'));
+        foreach ($tokens->chunk(self::PARALLEL) as $chunk) {
+            $responses = Http::pool(fn (Pool $pool) => $chunk->map(fn ($row) => $pool->as((string) $row->id)
+                ->withToken($access)->timeout(10)->post($url, ['message' => $this->message($row, $title, $body, $route)]))->all());
+            foreach ($responses as $id => $response) {
+                if (! $response instanceof Response) {
+                    Log::warning('PUSH не отправлен: нет связи с Firebase');
+                } elseif ($response->successful()) {
+                    $sent++;
+                } elseif ($response->status() === 404) {
+                    // Приложение удалено или больше не зарегистрировано
+                    DB::table('push_tokens')->where('id', $id)->delete();
+                } else {
+                    Log::warning('PUSH не отправлен: ' . $response->status() . ' ' . $response->json('error.message'));
+                }
             }
         }
 
         return $sent;
+    }
+
+    private function message(object $row, array $title, array $body, ?string $route): array
+    {
+        $text = fn (array $value) => ($value[$row->locale] ?? null) ?: $value['ru'];
+
+        return [
+            // Приложение присылает идентификатор установки (FID): поле token в Firebase устарело
+            'fid' => $row->token,
+            'notification' => ['title' => $text($title), 'body' => $text($body)],
+            // Канал создаёт приложение
+            'android' => ['priority' => 'high', 'notification' => ['channel_id' => 'push']],
+            'apns' => ['payload' => ['aps' => ['sound' => 'default']]],
+        ] + ($route ? ['data' => ['route' => $route]] : []);
     }
 
     public function configured(): bool
