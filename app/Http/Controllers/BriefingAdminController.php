@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPushToAll;
 use App\Models\Briefing;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -18,13 +19,15 @@ class BriefingAdminController extends Controller
     public function store(Request $request)
     {
         $this->allow($request);
-        Briefing::create($request->validate([
+        $briefing = Briefing::create($request->validate([
             'title_ru' => 'required|string|max:255',
             'title_kz' => 'required|string|max:255',
             'content_ru' => 'required|string|max:20000',
             'content_kz' => 'required|string|max:20000',
             'valid_days' => 'nullable|integer|min:1|max:3650',
         ]));
+
+        SendPushToAll::dispatch('Новый инструктаж', $briefing->title_ru);
 
         return back()->with(['message' => 'Инструктаж добавлен', 'alert-type' => 'success']);
     }
