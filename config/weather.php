@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'key' => env('OPENWEATHER_KEY'),
+    // MET Norway требует название приложения и контакт. Ключ не нужен
+    'user_agent' => env('WEATHER_USER_AGENT', 'MangystauMG/1.0 https://mangystau.apiapp.kz'),
     'timezone' => 'Asia/Aqtau',
     // Координаты приблизительные: уточнить у заказчика
     'places' => [

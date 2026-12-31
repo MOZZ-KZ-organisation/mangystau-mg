@@ -22,24 +22,27 @@ class WeatherTest extends TestCase
         ]));
     }
 
-    public function test_returns_three_places_and_caches_them(): void
+    public function test_returns_three_places_in_both_languages_from_one_request_each(): void
     {
-        config(['weather.key' => 'k']);
-        $point = fn (int $dt, float $t) => ['dt' => $dt, 'main' => ['temp' => $t], 'wind' => ['speed' => 5], 'weather' => [['description' => 'ашық', 'icon' => '01d']]];
-        Http::fake(['api.openweathermap.org/*' => Http::response(['list' => [$point(1798527600, -3), $point(1798538400, 2)]])]);
+        $this->travelTo('2026-12-29 06:00:00 UTC');
+        $point = fn (string $time, float $t) => ['time' => $time, 'data' => [
+            'instant' => ['details' => ['air_temperature' => $t, 'wind_speed' => 5]],
+            'next_6_hours' => ['summary' => ['symbol_code' => 'lightrainshowers_day']],
+        ]];
+        Http::fake(['api.met.no/*' => Http::response(['properties' => ['timeseries' => [
+            $point('2026-12-29T06:00:00Z', -3), $point('2026-12-29T12:00:00Z', 2),
+        ]]])]);
 
         $this->getJson('/api/weather?lang=kz')->assertOk()->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.1.name', 'Қаламқас')->assertJsonPath('data.0.days.0.min', -3)->assertJsonPath('data.0.days.0.max', 2);
-        $this->getJson('/api/weather?lang=kz')->assertOk();
+            ->assertJsonPath('data.1.name', 'Қаламқас')->assertJsonPath('data.0.days.0.min', -3)
+            ->assertJsonPath('data.0.days.0.max', 2)->assertJsonPath('data.0.now.description', 'Жаңбыр');
+        $this->getJson('/api/weather?lang=ru')->assertJsonPath('data.0.now.description', 'Дождь');
         Http::assertSentCount(3);
+        Http::assertSent(fn ($r) => str_contains($r->header('User-Agent')[0], 'MangystauMG'));
     }
 
-    public function test_unavailable_without_key_or_provider(): void
+    public function test_unavailable_when_the_provider_fails(): void
     {
-        config(['weather.key' => null]);
-        $this->getJson('/api/weather')->assertStatus(503);
-
-        config(['weather.key' => 'k']);
         Http::fake(['*' => Http::response([], 500)]);
         $this->getJson('/api/weather')->assertStatus(503);
     }
