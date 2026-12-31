@@ -16,6 +16,7 @@ use App\Http\Controllers\ProductionAdminController;
 use App\Http\Controllers\TerminalAdminController;
 use App\Http\Controllers\ShiftCheckInAdminController;
 use App\Http\Controllers\SosAdminController;
+use App\Http\Controllers\SupportThreadAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -97,6 +98,8 @@ Route::group(['prefix' => 'admin'], function () {
         // Только просмотр: записи журнала из админки не меняются
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');
 
+        // Вместо списка Voyager. Имя то же: по нему открывается пункт меню
+        Route::get('support-threads', [SupportThreadAdminController::class, 'index'])->name('voyager.support-threads.index');
         Route::post('support-threads/{thread}/send', [ChatController::class, 'send'])
             ->name('admin.support-threads.send');
         Route::put('accommodation-pages/{id}/content', function($id) {
