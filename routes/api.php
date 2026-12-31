@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WeatherController;
 use App\Http\Controllers\IntegrationStubController;
 use App\Http\Controllers\SosController;
 use App\Http\Controllers\BriefingController;
@@ -80,6 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/edo/documents/{id}/acknowledge', [IntegrationStubController::class, 'acknowledge']);
     Route::post('/push-token', [IntegrationStubController::class, 'savePushToken']);
     Route::delete('/push-token', [IntegrationStubController::class, 'deletePushToken']);
+    Route::get('/weather', [WeatherController::class, 'index']);
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
