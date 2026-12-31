@@ -54,4 +54,21 @@ class WorkDay extends Model
             ->orderByDesc('date')->get()
             ->first(fn (self $day) => $day->checkInOpensAt()->lte($time) && $day->period()[1]->gt($time));
     }
+
+    /** День для приложения и киоска */
+    public function describe(): array
+    {
+        $time = fn (?string $value) => $value === null ? null : substr($value, 0, 5);
+
+        return [
+            'date' => $this->date->toDateString(),
+            'type' => $this->type,
+            'is_rotation' => $this->is_rotation,
+            'starts_at' => $time($this->starts_at),
+            'ends_at' => $time($this->ends_at),
+            'planned_hours' => $this->planned_hours,
+            'worked_hours' => $this->worked_hours,
+            'overtime_hours' => $this->overtime_hours,
+        ];
+    }
 }

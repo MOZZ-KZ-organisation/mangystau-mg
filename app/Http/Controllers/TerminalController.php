@@ -2,23 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Briefing;
+use App\Models\BriefingCompletion;
+use App\Models\MedicalExam;
+use App\Models\PpeIssue;
 use App\Models\RevokedQrKey;
 use App\Models\ScannerGrant;
 use App\Models\Terminal;
 use App\Models\TerminalEvent;
 use App\Models\User;
+use App\Models\WorkDay;
 use App\Support\Audit;
 use App\Support\Clearance;
+use App\Support\Integrations\DemoErp;
 use App\Support\QrCode;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** API планшетов на КПП, в столовой и медпункте. Сканер в приложении сотрудника работает через те же методы */
+/** API планшетов на КПП, в столовой, медпункте и киоске. Сканер в приложении сотрудника работает через те же методы */
 class TerminalController extends Controller
 {
     /** Какой код принимает терминал */
-    private const KINDS = ['gate' => QrCode::PASS, 'canteen' => QrCode::MEAL, 'medical' => QrCode::PASS];
+    private const KINDS = ['gate' => QrCode::PASS, 'canteen' => QrCode::MEAL, 'medical' => QrCode::PASS, 'kiosk' => QrCode::PASS];
+
+    /** На столько дней вперёд киоск показывает график */
+    private const KIOSK_DAYS = 14;
 
     public function activate(Request $request)
     {
@@ -53,7 +63,8 @@ class TerminalController extends Controller
             'public_key' => QrCode::publicKey(),
             'max_age' => QrCode::MAX_AGE,
             // Кого нет в списке, того планшет не пропускает
-            'employees' => User::whereNotNull('employee_number')->whereNull('pass_blocked_at')->orderBy('id')
+            // Киоск без связи не работает: список сотрудников ему не нужен
+            'employees' => $terminal->type === 'kiosk' ? [] : User::whereNotNull('employee_number')->whereNull('pass_blocked_at')->orderBy('id')
                 ->toBase()->get(['id', 'name', 'employee_number']),
             'revoked_keys' => RevokedQrKey::where('expires_at', '>', now())->orderBy('qr_key')->pluck('qr_key'),
             // Обеды, выданные другими планшетами. Смена не длиннее суток
@@ -70,6 +81,7 @@ class TerminalController extends Controller
     public function events(Request $request)
     {
         $terminal = $this->terminal($request);
+        abort_if($terminal->type === 'kiosk', 404);
         $data = $request->validate([
             'events' => 'required|array|min:1|max:100',
             'events.*.id' => 'required|uuid',
@@ -88,6 +100,57 @@ class TerminalController extends Controller
             return ['id' => $event['id'], 'result' => $saved->result, 'user_id' => $saved->user_id]
                 + $this->clearanceOf($terminal, $saved);
         }, array_values($data['events']))]);
+    }
+
+    /** Киоск: сотрудник показал свой пропуск и видит свои данные. Только со связью: на планшете они не хранятся */
+    public function kiosk(Request $request, DemoErp $erp)
+    {
+        $terminal = $this->terminal($request);
+        abort_unless($terminal->type === 'kiosk', 404);
+        $data = $request->validate(['code' => 'required|string|max:400']);
+        $now = CarbonImmutable::now()->startOfSecond();
+        $code = QrCode::verify($data['code'], QrCode::publicKey(), $now->getTimestamp());
+        $result = $this->check($terminal, $code, $now);
+        // В журнале видно, кто и на каком планшете открывал личные данные
+        TerminalEvent::create([
+            'terminal_id' => $terminal->id,
+            'event_id' => (string) Str::uuid(),
+            'user_id' => $code['user_id'] ?? null,
+            'result' => $result,
+            'is_offline' => false,
+            'scanned_at' => $now,
+        ]);
+
+        return response()->json(['data' => [
+            'result' => $result,
+            'summary' => $result === TerminalEvent::ACCEPTED ? $this->summary(User::find($code['user_id']), $now, $erp) : null,
+        ]])->header('Cache-Control', 'no-store');
+    }
+
+    /** Зарплаты здесь нет: экран киоска видят и другие люди */
+    private function summary(User $user, CarbonImmutable $now, DemoErp $erp): array
+    {
+        $days = WorkDay::where('user_id', $user->id)->where('date', '>=', $now->toDateString())
+            ->where('date', '<', $now->addDays(self::KIOSK_DAYS)->toDateString())->orderBy('date')->get();
+        $done = BriefingCompletion::where('user_id', $user->id)->orderBy('completed_at')->get()->keyBy('briefing_id');
+
+        return [
+            'employee' => ['name' => $user->name, 'employee_number' => $user->employee_number],
+            'schedule' => ['is_demo' => $days->contains('is_demo', true), 'days' => $days->map(fn (WorkDay $day) => $day->describe())],
+            'clearance' => Clearance::of($user->id, $now),
+            'medical_exam' => MedicalExam::where('user_id', $user->id)->first()?->describe(),
+            // Оба языка сразу: язык на киоске меняют, когда код уже устарел
+            'briefings' => Briefing::where('is_active', true)->latest('id')->get()->map(fn (Briefing $b) => [
+                'id' => $b->id,
+                'title_ru' => $b->title_ru,
+                'title_kz' => $b->title_kz,
+                'status' => $b->statusFor($done->get($b->id)),
+                'expires_at' => $b->expiresAt($done->get($b->id))?->toIso8601String(),
+            ]),
+            'ppe' => PpeIssue::listFor($user->id),
+            // Пока ERP не подключена, остаток отпуска есть только на тестовых данных
+            'leave' => config('services.demo_data') ? $erp->leaveBalance($user) + ['is_demo' => true] : null,
+        ];
     }
 
     private function save(Terminal $terminal, array $event, ?User $scanner): TerminalEvent

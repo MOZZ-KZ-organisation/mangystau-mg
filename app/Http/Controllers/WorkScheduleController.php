@@ -22,16 +22,7 @@ class WorkScheduleController extends Controller
         return response()->json(['data' => [
             'month' => $month->format('Y-m'),
             'is_demo' => $days->contains('is_demo', true),
-            'days' => $days->map(fn (WorkDay $day) => [
-                'date' => $day->date->toDateString(),
-                'type' => $day->type,
-                'is_rotation' => $day->is_rotation,
-                'starts_at' => $this->time($day->starts_at),
-                'ends_at' => $this->time($day->ends_at),
-                'planned_hours' => $day->planned_hours,
-                'worked_hours' => $day->worked_hours,
-                'overtime_hours' => $day->overtime_hours,
-            ]),
+            'days' => $days->map(fn (WorkDay $day) => $day->describe()),
             'totals' => [
                 'planned_shifts' => $days->whereIn('type', WorkDay::SHIFTS)->count(),
                 'planned_hours' => $days->sum('planned_hours'),
@@ -40,10 +31,5 @@ class WorkScheduleController extends Controller
                 'overtime_hours' => $days->sum('overtime_hours'),
             ],
         ]]);
-    }
-
-    private function time(?string $value): ?string
-    {
-        return $value === null ? null : substr($value, 0, 5);
     }
 }

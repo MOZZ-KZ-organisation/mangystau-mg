@@ -102,7 +102,8 @@ class TerminalAdminController extends Controller
         $this->allow($request);
         $data = $request->validate([
             'scanner_number' => 'required|string|exists:users,employee_number',
-            'terminal_id' => 'required|integer|exists:terminals,id',
+            // С телефона киоск не открыть: на нём сотрудник смотрит только свои данные
+            'terminal_id' => ['required', 'integer', Rule::exists('terminals', 'id')->whereNot('type', 'kiosk')],
             'until' => 'nullable|date_format:Y-m-d|after_or_equal:today|before:2038-01-01',
         ], [
             'scanner_number.*' => 'Сотрудник с таким табельным номером не найден',

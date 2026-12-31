@@ -20,6 +20,7 @@
     <div class="panel panel-bordered"><div class="panel-body table-responsive">
         <h4>Места и планшеты</h4>
         <p>Блокировка отключает на этом месте и планшет, и сканеры в телефонах. После разблокировки телефоны работают сразу, планшету нужен новый код.</p>
+        <p>«Киоск самообслуживания» — планшет, на котором сотрудник по своему QR-пропуску смотрит график, осмотры, инструктажи и СИЗ. Работает только со связью.</p>
         <p>«Допуск к смене» — что делает КПП на входе, если предсменный осмотр не пройден или сотрудник не допущен.</p>
         <form method="POST" action="{{ route('admin.terminals.store') }}" class="form-inline">
             @csrf
@@ -74,7 +75,7 @@
             <input name="scanner_number" class="form-control" style="width: 280px" placeholder="Табельный номер" value="{{ old('scanner_number') }}" required>
             <select name="terminal_id" class="form-control" required>
                 <option value="">Где сканирует</option>
-                @foreach ($terminals as $t)
+                @foreach ($terminals->where('type', '!=', 'kiosk') as $t)
                     <option value="{{ $t->id }}" @selected((int) old('terminal_id') === $t->id)>{{ $t->name }} ({{ \App\Models\Terminal::TYPES[$t->type] }})</option>
                 @endforeach
             </select>
@@ -120,7 +121,7 @@
         @endif
     </div></div>
     <div class="panel panel-bordered"><div class="panel-body table-responsive">
-        <h4>Проходы, обеды и осмотры</h4>
+        <h4>Проходы, обеды, осмотры и киоски</h4>
         <p>Решения медпункта видны только в разделе «Медосмотры».</p>
         <a class="btn btn-{{ $onlyProblems ? 'default' : 'primary' }}" href="{{ route('admin.terminals') }}">Все</a>
         <a class="btn btn-{{ $onlyProblems ? 'primary' : 'default' }}" href="{{ route('admin.terminals', ['problems' => 1]) }}">Пропущены без связи по негодному коду</a>
@@ -133,7 +134,7 @@
                         <td>{{ $e->terminal->name }}</td>
                         <td>{{ $e->scanned_by ? ($e->scanner->name ?? "№{$e->scanned_by}, удалён") : 'Планшет' }}</td>
                         <td>{{ $e->user ? "{$e->user->name} ({$e->user->employee_number})" : ($e->user_id ? "№{$e->user_id}, удалён" : 'неизвестен') }}</td>
-                        <td>{{ $e->terminal->type !== 'gate' ? ['canteen' => 'Обед', 'medical' => 'Осмотр'][$e->terminal->type] : ['in' => 'Вход', 'out' => 'Выход'][$e->direction] ?? 'Проход' }}</td>
+                        <td>{{ $e->terminal->type !== 'gate' ? ['canteen' => 'Обед', 'medical' => 'Осмотр', 'kiosk' => 'Киоск'][$e->terminal->type] : ['in' => 'Вход', 'out' => 'Выход'][$e->direction] ?? 'Проход' }}</td>
                         <td>{{ \App\Models\TerminalEvent::RESULTS[$e->result] }}{{ $e->is_offline ? ', без связи' : '' }}</td>
                     </tr>
                 @empty

@@ -71,6 +71,7 @@ Route::post('/terminal/activate', [TerminalController::class, 'activate'])->midd
 Route::middleware(AuthenticateTerminal::class)->group(function () {
     Route::get('/terminal/sync', [TerminalController::class, 'sync'])->middleware('cache.headers:private;etag');
     Route::post('/terminal/events', [TerminalController::class, 'events']);
+    Route::post('/terminal/kiosk', [TerminalController::class, 'kiosk']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {

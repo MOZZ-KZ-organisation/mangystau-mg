@@ -12,9 +12,6 @@ class MedicalExamController extends Controller
     {
         $exam = MedicalExam::where('user_id', $request->user()->id)->first();
 
-        return response()->json(['data' => $exam ? [
-            'passed_at' => $exam->passed_at?->toDateString(),
-            'due_at' => $exam->due_at->toDateString(),
-        ] : null]);
+        return response()->json(['data' => $exam?->describe()]);
     }
 }

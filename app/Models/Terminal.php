@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-/** Место: КПП, столовая или медпункт, и планшет на нём. Это не пользователь: к данным сотрудников через API доступа у него нет */
+/** Место: КПП, столовая, медпункт или киоск, и планшет на нём. Это не пользователь: к данным сотрудников через API доступа у него нет */
 class Terminal extends Model
 {
-    public const TYPES = ['gate' => 'КПП', 'canteen' => 'Столовая', 'medical' => 'Медпункт'];
+    public const TYPES = ['gate' => 'КПП', 'canteen' => 'Столовая', 'medical' => 'Медпункт', 'kiosk' => 'Киоск самообслуживания'];
 
     /** Что делает КПП, если у сотрудника нет допуска к смене */
     public const CLEARANCE_RULES = ['off' => 'Не проверять', 'warn' => 'Предупреждать', 'require' => 'Не пропускать'];

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
+use App\Models\Briefing;
+use App\Models\BriefingCompletion;
+use App\Models\MedicalExam;
 use App\Models\ScannerGrant;
 use App\Models\Terminal;
 use App\Models\TerminalEvent;
@@ -652,5 +655,67 @@ class TerminalTest extends TestCase
         $this->post("/admin/terminals/{$gate->id}/clearance", ['clearance_rule' => 'require'])->assertSessionHasNoErrors();
         $this->assertSame('require', $gate->fresh()->clearance_rule);
         $this->post("/admin/terminals/{$point->id}/clearance", ['clearance_rule' => 'off'])->assertNotFound();
+    }
+
+    public function test_kiosk_shows_own_data_by_a_pass(): void
+    {
+        $issued = $this->codes()->json('data');
+        $other = $this->user('200');
+        foreach ([$this->user, $other] as $user) {
+            MedicalExam::create(['user_id' => $user->id, 'due_at' => $user->is($other) ? '2027-05-05' : '2027-01-20']);
+        }
+        WorkDay::create(['user_id' => $this->user->id, 'date' => '2026-12-09', 'type' => 'day']);
+        WorkDay::create(['user_id' => $this->user->id, 'date' => '2026-12-24', 'type' => 'day']);
+        $done = Briefing::create(['title_ru' => 'Огонь', 'title_kz' => 'От', 'content_ru' => 'x', 'content_kz' => 'x', 'valid_days' => 30, 'is_active' => true]);
+        Briefing::create(['title_ru' => 'Высота', 'title_kz' => 'Биіктік', 'content_ru' => 'x', 'content_kz' => 'x', 'is_active' => true]);
+        BriefingCompletion::create(['briefing_id' => $done->id, 'user_id' => $this->user->id, 'completed_at' => now()]);
+        $token = $this->terminal('kiosk');
+        auth()->forgetGuards();
+        $open = fn (string $code) => $this->withToken($token)->postJson('/api/terminal/kiosk', ['code' => $code]);
+
+        $response = $open($this->show($issued['pass']['code']))->assertOk()->assertJsonPath('data.result', 'accepted')
+            ->assertJsonPath('data.summary.employee', ['name' => 'Имя 100', 'employee_number' => '100'])
+            ->assertJsonPath('data.summary.medical_exam.due_at', '2027-01-20')
+            ->assertJsonPath('data.summary.clearance', null)
+            ->assertJsonPath('data.summary.leave', null);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertSame(['2026-12-10', '2026-12-11'], array_column($response->json('data.summary.schedule.days'), 'date'));
+        $this->assertSame('08:00', $response->json('data.summary.schedule.days.0.starts_at'));
+        $this->assertSame([['Высота', 'pending'], ['Огонь', 'done']], array_map(fn ($b) => [$b['title_ru'], $b['status']], $response->json('data.summary.briefings')));
+
+        // Талон, старый снимок экрана и заблокированный пропуск данных не открывают
+        $open($this->show($issued['meals'][0]['code']))->assertJsonPath('data', ['result' => 'wrong_kind', 'summary' => null]);
+        $open($this->show($issued['pass']['code'], now()->getTimestamp() - 61))->assertJsonPath('data', ['result' => 'invalid', 'summary' => null]);
+        $this->user->forceFill(['pass_blocked_at' => now()])->save();
+        $open($this->show($issued['pass']['code']))->assertJsonPath('data', ['result' => 'blocked', 'summary' => null]);
+        $this->assertSame(['accepted', 'wrong_kind', 'invalid', 'blocked'], TerminalEvent::orderBy('id')->pluck('result')->all());
+
+        config(['services.demo_data' => true]);
+        $this->user->forceFill(['pass_blocked_at' => null])->save();
+        $open($this->show($issued['pass']['code']))->assertJsonPath('data.summary.leave.is_demo', true);
+    }
+
+    public function test_kiosk_is_only_a_kiosk(): void
+    {
+        $pass = $this->codes()->json('data.pass.code');
+        $kiosk = $this->terminal('kiosk');
+        $gate = $this->terminal('gate');
+        auth()->forgetGuards();
+        $this->withToken($kiosk)->getJson('/api/terminal/sync')->assertOk()->assertJsonPath('data.employees', [])->assertJsonPath('data.clearances', []);
+        $this->send($kiosk, $this->event($pass))->assertNotFound();
+        $this->withToken($gate)->postJson('/api/terminal/kiosk', ['code' => $this->show($pass)])->assertNotFound();
+        $this->withToken('x')->postJson('/api/terminal/kiosk', ['code' => $this->show($pass)])->assertUnauthorized();
+        $this->assertSame(0, TerminalEvent::count());
+
+        Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'A'])->permissions()
+            ->attach(Permission::firstOrCreate(['key' => 'browse_admin'], ['table_name' => null]));
+        $this->seed(CabinetRolesSeeder::class);
+        $it = $this->user('it', 'it');
+        $this->withToken($kiosk)->postJson('/api/terminal/kiosk', ['code' => $this->show($pass)])->assertOk();
+        auth()->forgetGuards();
+        auth()->shouldUse('web');
+        $this->withoutMiddleware(ValidateCsrfToken::class)->actingAs($it)->get('/admin/terminals')->assertOk()->assertSee('Киоск самообслуживания')->assertSee('Киоск</td>', false);
+        $this->post('/admin/terminals/scanners', ['scanner_number' => '100', 'terminal_id' => Terminal::where('type', 'kiosk')->value('id')])->assertSessionHasErrors('terminal_id');
+        $this->post('/admin/terminals/scanners', ['scanner_number' => '100', 'terminal_id' => Terminal::where('type', 'gate')->value('id')])->assertSessionHasNoErrors();
     }
 }

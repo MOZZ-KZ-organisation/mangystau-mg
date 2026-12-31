@@ -28,4 +28,9 @@ class MedicalExam extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function describe(): array
+    {
+        return ['passed_at' => $this->passed_at?->toDateString(), 'due_at' => $this->due_at->toDateString()];
+    }
 }
