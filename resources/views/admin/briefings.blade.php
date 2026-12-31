@@ -12,16 +12,23 @@
         @foreach ($errors->all() as $error)
             <div class="alert alert-danger">{{ $error }}</div>
         @endforeach
-        <form method="POST" action="{{ route('admin.briefing.store') }}">
+        <h4>{{ $briefing ? 'Изменить инструктаж' : 'Новый инструктаж' }}</h4>
+        @if ($briefing)
+            <p>Отметки сотрудников сохранятся, новое уведомление не придёт. Если изменился смысл, скройте этот инструктаж и добавьте новый: тогда его пройдут заново. Новый срок действует и для прежних отметок.</p>
+        @else
+            <p>Инструктаж сразу появится у всех сотрудников, им придёт уведомление.</p>
+        @endif
+        <form method="POST" action="{{ $briefing ? route('admin.briefing.update', $briefing) : route('admin.briefing.store') }}">
             @csrf
             @foreach (['title_ru' => 'Название (рус.)', 'title_kz' => 'Название (каз.)'] as $field => $label)
-                <div class="form-group"><label>{{ $label }}</label><input name="{{ $field }}" class="form-control" value="{{ old($field) }}" required></div>
+                <div class="form-group"><label>{{ $label }}</label><input name="{{ $field }}" class="form-control" value="{{ old($field, $briefing?->$field) }}" maxlength="255" required></div>
             @endforeach
             @foreach (['content_ru' => 'Текст (рус.)', 'content_kz' => 'Текст (каз.)'] as $field => $label)
-                <div class="form-group"><label>{{ $label }}</label><textarea name="{{ $field }}" class="form-control" rows="5" required>{{ old($field) }}</textarea></div>
+                <div class="form-group"><label>{{ $label }}</label><textarea name="{{ $field }}" class="form-control" rows="5" maxlength="20000" required>{{ old($field, $briefing?->$field) }}</textarea></div>
             @endforeach
-            <div class="form-group"><label>Срок действия, дней (пусто — бессрочно)</label><input type="number" name="valid_days" class="form-control" value="{{ old('valid_days') }}"></div>
-            <button class="btn btn-success">Добавить</button>
+            <div class="form-group"><label>Срок действия, дней (пусто — бессрочно)</label><input type="number" name="valid_days" class="form-control" value="{{ old('valid_days', $briefing?->valid_days) }}" min="1" max="3650"></div>
+            <button class="btn btn-success">{{ $briefing ? 'Сохранить' : 'Добавить' }}</button>
+            @if ($briefing)<a class="btn btn-default" href="{{ route('admin.briefing') }}">Отмена</a>@endif
         </form>
     </div></div>
     <div class="panel panel-bordered"><div class="panel-body table-responsive">
@@ -35,6 +42,7 @@
                         <td>{{ $b->is_active ? 'да' : 'нет' }}</td>
                         <td>
                             <a class="btn btn-primary" href="{{ route('admin.briefing.show', $b) }}">Кто прошёл</a>
+                            <a class="btn btn-default" href="{{ route('admin.briefing.edit', $b) }}">Изменить</a>
                             <form method="POST" action="{{ route('admin.briefing.toggle', $b) }}" style="display:inline">
                                 @csrf
                                 <button class="btn btn-default">{{ $b->is_active ? 'Скрыть' : 'Показать' }}</button>

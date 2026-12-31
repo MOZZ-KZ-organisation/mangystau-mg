@@ -16,6 +16,13 @@ class Briefing extends Model
         return $this->hasMany(BriefingCompletion::class);
     }
 
+    /** Отметки, срок которых ещё не истёк. Те же правила, что в statusFor(), но для выборки */
+    public function validCompletions()
+    {
+        return $this->completions()
+            ->when($this->valid_days, fn ($q, $days) => $q->where('completed_at', '>=', now()->subDays($days)));
+    }
+
     public function expiresAt(?BriefingCompletion $last): ?CarbonInterface
     {
         return $last && $this->valid_days ? $last->completed_at->copy()->addDays($this->valid_days) : null;
