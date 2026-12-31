@@ -3,6 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,5 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [\App\Http\Middleware\RejectBlockedUser::class, \App\Http\Middleware\AdminSecondFactor::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Кабинет сотрудника: понятный текст вместо английских страниц 419 и 429
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($request->is('cabinet', 'cabinet/*') && in_array($e->getStatusCode(), [419, 429], true)) {
+                return redirect()->route('cabinet.login')->withErrors([$e->getStatusCode() === 419 ? 'expired' : 'throttle' => 'x']);
+            }
+        });
     })->create();

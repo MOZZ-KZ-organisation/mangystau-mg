@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
+use App\Http\Controllers\CabinetController;
+use App\Http\Controllers\CabinetLoginController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\SecondFactorController;
 use App\Http\Controllers\ContactChangeAdminController;
@@ -17,10 +19,33 @@ use App\Http\Controllers\TerminalAdminController;
 use App\Http\Controllers\ShiftCheckInAdminController;
 use App\Http\Controllers\SosAdminController;
 use App\Http\Controllers\SupportThreadAdminController;
+use App\Http\Middleware\AuthenticateCabinet;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+// Кабинет сотрудника: свой вход по SMS, админку он не открывает
+Route::prefix('cabinet')->name('cabinet.')->group(function () {
+    Route::get('login', [CabinetLoginController::class, 'show'])->name('login');
+    Route::post('login', [CabinetLoginController::class, 'sendCode'])->middleware('throttle:activation-start');
+    Route::get('code', [CabinetLoginController::class, 'code'])->name('code');
+    Route::post('code', [CabinetLoginController::class, 'confirm'])->middleware('throttle:cabinet-code');
+    Route::post('logout', [CabinetLoginController::class, 'logout'])->name('logout');
+    Route::get('language/{lang}', [CabinetLoginController::class, 'language'])->whereIn('lang', ['ru', 'kk'])->name('language');
+
+    Route::middleware(AuthenticateCabinet::class)->group(function () {
+        Route::get('/', [CabinetController::class, 'home'])->name('home');
+        Route::get('schedule', [CabinetController::class, 'schedule'])->name('schedule');
+        Route::get('requests', [CabinetController::class, 'requests'])->name('requests');
+        Route::post('requests', [CabinetController::class, 'storeRequest']);
+        Route::post('requests/{id}/cancel', [CabinetController::class, 'cancelRequest'])->whereNumber('id')->name('requests.cancel');
+        Route::post('requests/{id}/decision', [CabinetController::class, 'decideRequest'])->whereNumber('id')->name('requests.decision');
+        Route::get('briefings', [CabinetController::class, 'briefings'])->name('briefings');
+        Route::post('briefings/{briefing}', [CabinetController::class, 'completeBriefing'])->name('briefings.complete');
+        Route::get('announcements', [CabinetController::class, 'announcements'])->name('announcements');
+    });
 });
 
 Route::group(['prefix' => 'admin'], function () {

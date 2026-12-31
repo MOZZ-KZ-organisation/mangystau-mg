@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->loadTranslationsFrom(resource_path('cabinet'), 'cabinet');
+
         // Токен мог появиться в тот же момент, когда сотруднику закрыли доступ
         Sanctum::authenticateAccessTokensUsing(fn ($token, bool $isValid) => $isValid && ! $token->tokenable?->access_blocked_at);
 
@@ -74,6 +76,11 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('activation-check', fn (Request $r) => [
             Limit::perMinute(10)->by('check:' . $who($r)),
+            Limit::perMinute(30)->by('check-ip:' . $r->ip()),
+        ]);
+        // В форме кода номера нет: он хранится в сессии
+        RateLimiter::for('cabinet-code', fn (Request $r) => [
+            Limit::perMinute(10)->by('check:' . $r->session()->get('cabinet_login', $r->ip())),
             Limit::perMinute(30)->by('check-ip:' . $r->ip()),
         ]);
         RateLimiter::for('terminal-activate', fn (Request $r) => Limit::perMinute(5)->by('terminal:' . $r->ip()));

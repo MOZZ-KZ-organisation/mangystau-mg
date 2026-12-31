@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Consent;
-use App\Models\SmsCode;
 use App\Models\User;
 use App\Models\UserDevice;
 use App\Support\Audit;
 use App\Support\Sms;
+use App\Support\SmsLogin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -21,14 +20,7 @@ class ActivationController extends Controller
         abort_unless(Sms::available(), 503, 'Отправка SMS не настроена.');
         $request->validate(['identifier' => 'required|string|max:20']);
 
-        $user = $this->find($request->identifier);
-        $code = $user ? Sms::codeFor($user) : null;
-        if ($code) {
-            SmsCode::updateOrCreate(['user_id' => $user->id], [
-                'code_hash' => Hash::make($code), 'attempts' => 0, 'expires_at' => now()->addMinutes(5),
-            ]);
-            Sms::send($user, $code);
-        }
+        SmsLogin::sendCode($request->identifier);
 
         // Ответ одинаковый, чтобы нельзя было проверить, есть ли такой сотрудник
         return response()->json(['message' => 'Если сотрудник найден, код отправлен по SMS.']);
@@ -44,20 +36,11 @@ class ActivationController extends Controller
             'consent' => 'accepted',
         ]);
 
-        $user = $this->find($data['identifier']);
-        $sms = $user ? SmsCode::where('user_id', $user->id)->where('expires_at', '>', now())->first() : null;
-        if (! $sms || $sms->attempts >= self::MAX_ATTEMPTS || ! Hash::check($data['code'], $sms->code_hash)) {
-            $sms?->increment('attempts');
-            Audit::write('login_failed', null, ['method' => 'activation'], $user?->id);
-
+        $user = SmsLogin::check($data['identifier'], $data['code'], 'activation');
+        if (! $user) {
             return response()->json(['message' => 'Неверный код или код истек.'], 400);
         }
-        $sms->delete();
-
-        Consent::create([
-            'user_id' => $user->id, 'version' => config('services.sms.consent_version'),
-            'ip' => $request->ip(), 'accepted_at' => now(),
-        ]);
+        SmsLogin::saveConsent($user);
 
         $secret = Str::random(64);
         $device = UserDevice::create([
@@ -111,15 +94,5 @@ class ActivationController extends Controller
         Audit::write('login', null, ['method' => $method], $user->id);
 
         return response()->json(['token' => $device->issueToken($user)] + $extra);
-    }
-
-    private function find(string $identifier): ?User
-    {
-        // ИИН — 12 цифр, всё остальное считаем табельным номером
-        $column = preg_match('/^\d{12}$/', $identifier) ? 'iin' : 'employee_number';
-        $users = User::where($column, $identifier)->whereNull('access_blocked_at')->limit(2)->get();
-
-        // При дублях не угадываем, кому отправлять код
-        return $users->count() === 1 ? $users->first() : null;
     }
 }
