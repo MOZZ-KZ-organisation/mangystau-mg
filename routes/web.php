@@ -14,6 +14,7 @@ use App\Http\Controllers\CourseAdminController;
 use App\Http\Controllers\PpeAdminController;
 use App\Http\Controllers\ProductionAdminController;
 use App\Http\Controllers\TerminalAdminController;
+use App\Http\Controllers\ShiftCheckInAdminController;
 use App\Http\Controllers\SosAdminController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('medical_exams', [MedicalExamAdminController::class, 'index'])->name('admin.medical-exams');
         Route::post('medical_exams', [MedicalExamAdminController::class, 'store'])->name('admin.medical-exams.store');
         Route::post('medical_exams/{exam}', [MedicalExamAdminController::class, 'destroy'])->name('admin.medical-exams.destroy');
+        Route::get('shift_check_ins', [ShiftCheckInAdminController::class, 'index'])->name('admin.shift-check-ins');
 
         Route::get('ppe', [PpeAdminController::class, 'index'])->name('admin.ppe');
         Route::post('ppe', [PpeAdminController::class, 'store'])->name('admin.ppe.store');

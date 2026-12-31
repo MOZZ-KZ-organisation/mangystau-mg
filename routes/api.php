@@ -39,6 +39,7 @@ use App\Http\Controllers\ScannerController;
 use App\Http\Controllers\TerminalController;
 use App\Http\Controllers\UserBirthdayController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ShiftCheckInController;
 use App\Http\Controllers\WorkScheduleController;
 use App\Http\Middleware\AuthenticateScanner;
 use App\Http\Middleware\AuthenticateTerminal;
@@ -86,6 +87,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/briefings', [BriefingController::class, 'index']);
     Route::post('/briefings/{briefing}/complete', [BriefingController::class, 'complete']);
     Route::get('/work-schedule', [WorkScheduleController::class, 'show']);
+    Route::get('/shift-check-ins', [ShiftCheckInController::class, 'index']);
+    Route::post('/shift-check-ins', [ShiftCheckInController::class, 'store'])->middleware('throttle:30,1');
     Route::get('/ppe', [PpeController::class, 'index']);
     Route::get('/medical-exam', [MedicalExamController::class, 'show']);
     Route::get('/map-objects', [MapObjectController::class, 'index']);

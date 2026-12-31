@@ -40,7 +40,7 @@ class QrCodeController extends Controller
             ->where('date', '>=', $now->subDay()->toDateString())
             ->where('date', '<', $until->toDateString())
             ->orderBy('date')->get()
-            ->map(fn (WorkDay $day) => [$day, ...$this->period($day)])
+            ->map(fn (WorkDay $day) => [$day, ...$day->period()])
             ->filter(fn (array $shift) => $shift[2]->gt($now))
             ->map(fn (array $shift) => [
                 'date' => $shift[0]->date->toDateString(),
@@ -61,16 +61,6 @@ class QrCodeController extends Controller
             // null — осмотра не было или он уже не действует
             'clearance' => Clearance::of($user->id, $now),
         ]]);
-    }
-
-    /** Начало и конец смены; без времени в графике — весь день */
-    private function period(WorkDay $day): array
-    {
-        $date = CarbonImmutable::parse($day->date->toDateString());
-        $from = $day->starts_at ? $date->setTimeFromTimeString($day->starts_at) : $date;
-        $to = $day->ends_at ? $date->setTimeFromTimeString($day->ends_at) : $date->addDay();
-
-        return [$from, $to->gt($from) ? $to : $to->addDay()];
     }
 
     private function code(string $kind, int $userId, CarbonImmutable $from, CarbonImmutable $to, string $key): array
