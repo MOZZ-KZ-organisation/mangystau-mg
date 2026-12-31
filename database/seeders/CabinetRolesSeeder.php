@@ -46,6 +46,9 @@ class CabinetRolesSeeder extends Seeder
         Permission::firstOrCreate(['key' => 'browse_sos'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_map_objects'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_production'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_contact_changes'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_employee_access'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_medical_exams'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -53,13 +56,13 @@ class CabinetRolesSeeder extends Seeder
                 array_push($keys, 'browse_media', 'browse_map_objects');
             }
             if ($name === 'safety') {
-                array_push($keys, 'browse_briefing', 'browse_medical_checks', 'browse_ppe');
+                array_push($keys, 'browse_briefing', 'browse_medical_checks', 'browse_medical_exams', 'browse_ppe');
             }
             if ($name === 'training') {
                 $keys[] = 'browse_courses';
             }
             if ($name === 'hr') {
-                $keys[] = 'browse_employee_requests';
+                array_push($keys, 'browse_employee_requests', 'browse_contact_changes', 'browse_employee_access', 'browse_medical_exams');
             }
             if ($name === 'dispatcher') {
                 array_push($keys, 'browse_sos', 'browse_production');
@@ -83,11 +86,14 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.courses', 'Обучение', 'voyager-study', 106, 'browse_courses');
         $this->addMenuItem('admin.map-objects', 'Карта объектов', 'voyager-location', 107, 'browse_map_objects');
         $this->addMenuItem('admin.production', 'Суточная добыча', 'voyager-bar-chart', 108, 'browse_production');
+        $this->addMenuItem('admin.contact-changes', 'Контакты', 'voyager-telephone', 109, 'browse_contact_changes');
+        $this->addMenuItem('admin.employee-access', 'Доступ сотрудников', 'voyager-lock', 110, 'browse_employee_access');
+        $this->addMenuItem('admin.medical-exams', 'Сроки медосмотров', 'voyager-calendar', 111, 'browse_medical_exams');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos', 'browse_map_objects', 'browse_production'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos', 'browse_map_objects', 'browse_production', 'browse_contact_changes', 'browse_employee_access', 'browse_medical_exams'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика

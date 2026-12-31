@@ -99,7 +99,7 @@ class ActivationController extends Controller
         $device->update(['attempts' => 0]);
 
         $user = User::find($device->user_id);
-        if (! $user) {
+        if (! $user || $user->access_blocked_at) {
             return response()->json(['message' => 'ACTIVATION_REQUIRED'], 401);
         }
 
@@ -117,7 +117,7 @@ class ActivationController extends Controller
     {
         // ИИН — 12 цифр, всё остальное считаем табельным номером
         $column = preg_match('/^\d{12}$/', $identifier) ? 'iin' : 'employee_number';
-        $users = User::where($column, $identifier)->limit(2)->get();
+        $users = User::where($column, $identifier)->whereNull('access_blocked_at')->limit(2)->get();
 
         // При дублях не угадываем, кому отправлять код
         return $users->count() === 1 ? $users->first() : null;

@@ -37,12 +37,12 @@ class PhoneTest extends TestCase
         $this->assertNull(Phone::normalize(null));
     }
 
-    public function test_profile_saves_the_phone_in_one_format(): void
+    public function test_profile_accepts_the_phone_in_one_format(): void
     {
         $user = $this->user('77000000000');
         Sanctum::actingAs($user);
         $this->putJson('/api/user/profile', ['phone' => '7001234567'])
-            ->assertOk()->assertJsonPath('data.phone', '77001234567');
+            ->assertOk()->assertJsonPath('data.pending_contacts.phone', '77001234567');
         $this->putJson('/api/user/profile', ['phone' => '12345678901'])->assertJsonValidationErrors('phone');
     }
 
@@ -59,7 +59,7 @@ class PhoneTest extends TestCase
         Sanctum::actingAs($user);
         $this->putJson('/api/user/profile', ['email' => 'new@mmg.kz', 'phone' => '7700123456'])->assertOk();
         $this->assertSame('77001234567', $user->fresh()->phone);
-        $this->assertSame('new@mmg.kz', $user->fresh()->email);
+        $this->assertSame(['phone' => null, 'email' => 'new@mmg.kz'], $user->pendingContacts()->first()->only('phone', 'email'));
     }
 
     public function test_command_fixes_only_clear_numbers(): void

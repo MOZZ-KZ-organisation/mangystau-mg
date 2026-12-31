@@ -13,7 +13,7 @@ class UserBirthdayController extends Controller
     public function today()
     {
         $today = Carbon::today();
-        $query = User::query()
+        $query = User::query()->whereNull('access_blocked_at')
             ->whereMonth('birth_date', $today->month)
             ->whereDay('birth_date', $today->day);
         $count = (clone $query)->count();
@@ -27,7 +27,7 @@ class UserBirthdayController extends Controller
     public function list()
     {
         $today = Carbon::today();
-        $users = User::query()
+        $users = User::query()->whereNull('access_blocked_at')
             ->with('subdivision')
             ->whereMonth('birth_date', $today->month)
             ->whereDay('birth_date', $today->day)

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Токен мог появиться в тот же момент, когда сотруднику закрыли доступ
+        Sanctum::authenticateAccessTokensUsing(fn ($token, bool $isValid) => $isValid && ! $token->tokenable?->access_blocked_at);
+
         // Журнал аудита: входы и изменения данных
         Event::listen(Login::class, fn (Login $e) => Audit::write('login', null, ['guard' => $e->guard], $e->user->getAuthIdentifier()));
         Event::listen(Logout::class, fn (Logout $e) => Audit::write('logout', null, [], $e->user?->getAuthIdentifier()));

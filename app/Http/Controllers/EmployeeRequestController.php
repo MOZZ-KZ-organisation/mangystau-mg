@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreEmployeeRequest;
 use App\Http\Resources\EmployeeRequestResource;
+use App\Jobs\SendPush;
 use App\Models\EmployeeRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class EmployeeRequestController extends Controller
             if ($sent = (clone $mine)->where('client_key', $data['client_key'])->first()) {
                 return new EmployeeRequestResource($sent);
             }
-            if (! $user->approver()) {
+            if (! $approver = $user->approver()) {
                 return response()->json(['message' => 'NO_APPROVER'], 409);
             }
             if (isset($data['start_date']) && (clone $mine)->whereIn('status', ['pending', 'approved'])
@@ -51,6 +52,8 @@ class EmployeeRequestController extends Controller
                 return response()->json(['message' => 'REQUEST_OVERLAP'], 409);
             }
             $created = EmployeeRequest::create($data + ['user_id' => $user->id, 'status' => 'pending']);
+            SendPush::toUsers([$approver->id], ['ru' => 'Новая заявка', 'kz' => 'Жаңа өтінім'],
+                ['ru' => 'Нужно ваше решение', 'kz' => 'Сіздің шешіміңіз қажет'], 'requests');
 
             return (new EmployeeRequestResource($created))->response()->setStatusCode(201);
         });
@@ -85,6 +88,10 @@ class EmployeeRequestController extends Controller
                 return response()->json(['message' => 'REQUEST_CLOSED'], 409);
             }
             $item->update($changes);
+            if (isset($changes['decided_by'])) {
+                SendPush::toUsers([$item->user_id], ['ru' => 'Есть решение по заявке', 'kz' => 'Өтінім бойынша шешім бар'],
+                    ['ru' => 'Откройте раздел «Заявки»', 'kz' => '«Өтінімдер» бөлімін ашыңыз'], 'requests');
+            }
 
             return new EmployeeRequestResource($item);
         });

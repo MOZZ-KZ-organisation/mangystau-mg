@@ -18,10 +18,13 @@ class UpdateProfileRequest extends FormRequest
         if (! is_string($this->phone)) {
             return;
         }
-        $stored = $this->user()->phone;
-        $this->merge([
-            'phone' => Phone::isCutCopy($this->phone, $stored) ? $stored : Phone::normalize($this->phone),
-        ]);
+        if (Phone::isCutCopy($this->phone, $this->user()->phone)) {
+            // Сотрудник телефон не менял
+            $this->getInputSource()->remove('phone');
+
+            return;
+        }
+        $this->merge(['phone' => Phone::normalize($this->phone)]);
     }
 
     public function rules(): array

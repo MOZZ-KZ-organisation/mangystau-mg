@@ -4,9 +4,12 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\SecondFactorController;
+use App\Http\Controllers\ContactChangeAdminController;
+use App\Http\Controllers\EmployeeAccessAdminController;
 use App\Http\Controllers\EmployeeRequestAdminController;
 use App\Http\Controllers\MapObjectAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
+use App\Http\Controllers\MedicalExamAdminController;
 use App\Http\Controllers\CourseAdminController;
 use App\Http\Controllers\PpeAdminController;
 use App\Http\Controllers\ProductionAdminController;
@@ -36,6 +39,10 @@ Route::group(['prefix' => 'admin'], function () {
 
         // Подчёркивание нужно: Voyager ищет право пункта меню по адресу (browse_employee_requests)
         Route::get('employee_requests', [EmployeeRequestAdminController::class, 'index'])->name('admin.employee-requests');
+        Route::get('contact_changes', [ContactChangeAdminController::class, 'index'])->name('admin.contact-changes');
+        Route::post('contact_changes/{change}', [ContactChangeAdminController::class, 'decide'])->name('admin.contact-changes.decide');
+        Route::get('employee_access', [EmployeeAccessAdminController::class, 'index'])->name('admin.employee-access');
+        Route::post('employee_access', [EmployeeAccessAdminController::class, 'change'])->name('admin.employee-access.change');
         Route::get('managers', [EmployeeRequestAdminController::class, 'managers'])->name('admin.managers');
         Route::post('managers', [EmployeeRequestAdminController::class, 'setPersonalManager'])->name('admin.managers.personal');
         Route::post('managers/subdivisions/{subdivision}', [EmployeeRequestAdminController::class, 'setSubdivisionManager'])->name('admin.managers.subdivision');
@@ -49,6 +56,9 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('terminals/{terminal}/toggle', [TerminalAdminController::class, 'toggle'])->name('admin.terminals.toggle');
         Route::post('terminals/{terminal}/clearance', [TerminalAdminController::class, 'clearance'])->name('admin.terminals.clearance');
         Route::get('medical_checks', [MedicalCheckAdminController::class, 'index'])->name('admin.medical-checks');
+        Route::get('medical_exams', [MedicalExamAdminController::class, 'index'])->name('admin.medical-exams');
+        Route::post('medical_exams', [MedicalExamAdminController::class, 'store'])->name('admin.medical-exams.store');
+        Route::post('medical_exams/{exam}', [MedicalExamAdminController::class, 'destroy'])->name('admin.medical-exams.destroy');
 
         Route::get('ppe', [PpeAdminController::class, 'index'])->name('admin.ppe');
         Route::post('ppe', [PpeAdminController::class, 'store'])->name('admin.ppe.store');

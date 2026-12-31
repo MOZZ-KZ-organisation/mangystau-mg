@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Models\ContactChange;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +21,8 @@ class UserController extends Controller
         if (!($user instanceof User)) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
-        $user->update($request->validated());
+        // Новые контакты начнут действовать после подтверждения кадрами
+        ContactChange::request($user, $request->validated());
         return new UserResource($user);
     }
 

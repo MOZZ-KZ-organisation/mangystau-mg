@@ -89,6 +89,9 @@ class TerminalAdminController extends Controller
 
             return $this->saved("Телефоны отвязаны: {$user->name}. Для входа нужна новая активация");
         }
+        if ($data['action'] === 'unblock' && $user->access_blocked_at) {
+            return back()->withErrors('Доступ сотрудника закрыт полностью. Его открывают в разделе «Доступ сотрудников»')->withInput();
+        }
         $user->forceFill(['pass_blocked_at' => $data['action'] === 'block' ? now() : null])->save();
 
         return $this->saved(($data['action'] === 'block' ? 'Пропуск заблокирован: ' : 'Пропуск разблокирован: ') . $user->name);

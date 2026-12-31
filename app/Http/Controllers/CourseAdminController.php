@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPush;
 use App\Models\Course;
 use App\Models\CourseAttempt;
 use App\Models\CourseQuestion;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /** Учебный центр: курсы, вопросы, назначение и результаты */
@@ -67,6 +70,7 @@ class CourseAdminController extends Controller
             return back()->withErrors('Сначала добавьте хотя бы один вопрос');
         }
         $course->update(['is_active' => ! $course->is_active]);
+        $this->notify($course);
 
         return $this->saved($course->is_active ? 'Сотрудники видят курс' : 'Курс скрыт. Результаты сохранились');
     }
@@ -136,6 +140,7 @@ class CourseAdminController extends Controller
             return back()->withInput()->withErrors("Никому не назначено. Номер есть у нескольких сотрудников: $double");
         }
         $course->users()->syncWithoutDetaching($users->keys());
+        $this->notify($course);
 
         return $this->saved('Курс назначен: ' . $users->count());
     }
@@ -174,6 +179,20 @@ class CourseAdminController extends Controller
         }
 
         return $data;
+    }
+
+    /** Чтобы изменить вопрос, курс скрывают и показывают снова: второй раз тех же сотрудников не беспокоим */
+    private function notify(Course $course): void
+    {
+        if (! $course->is_active) {
+            return;
+        }
+        $key = "course-push:$course->id";
+        $notified = Cache::get($key, []);
+        $users = ($course->for_all ? DB::table('push_tokens')->distinct() : $course->users()->select('users.id as user_id'))->pluck('user_id');
+        $new = $users->diff($notified);
+        SendPush::toUsers($new, ['ru' => 'Новый курс', 'kz' => 'Жаңа курс'], ['ru' => $course->title_ru, 'kz' => $course->title_kz], 'courses');
+        Cache::put($key, $new->merge($notified)->values()->all(), now()->addDays(30));
     }
 
     private function hideFirst()
