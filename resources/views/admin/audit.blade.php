@@ -12,6 +12,8 @@
             'login' => 'Вход', 'logout' => 'Выход', 'login_failed' => 'Неудачный вход',
             'created' => 'Создание', 'updated' => 'Изменение', 'deleted' => 'Удаление',
             'admin_access_change' => 'Изменение доступа',
+            'app_sections_changed' => 'Разделы приложения',
+            'terminal_activated' => 'Подключение терминала',
         ];
     @endphp
     <div class="page-content container-fluid">
