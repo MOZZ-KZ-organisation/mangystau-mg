@@ -9,6 +9,7 @@ use App\Models\EmployeeRequest;
 use App\Models\MedicalExam;
 use App\Models\PpeIssue;
 use App\Models\WorkDay;
+use App\Support\AppSections;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,15 +20,18 @@ class CabinetController extends Controller
     public function home(Request $request)
     {
         $user = $request->user();
+        $hidden = AppSections::hiddenFor($user);
+        $hasSchedule = ! in_array('work_schedule', $hidden, true);
 
         return view('cabinet.home', [
             'user' => $user,
-            'shift' => WorkDay::where('user_id', $user->id)->whereIn('type', WorkDay::SHIFTS)
+            'hasSchedule' => $hasSchedule,
+            'shift' => ! $hasSchedule ? null : WorkDay::where('user_id', $user->id)->whereIn('type', WorkDay::SHIFTS)
                 ->where('date', '>=', today()->toDateString())->orderBy('date')->first(),
             'exam' => MedicalExam::where('user_id', $user->id)->first(),
             'ppe' => PpeIssue::with('type')->open()->where('user_id', $user->id)
                 ->orderByRaw('replace_at is null')->orderBy('replace_at')->orderBy('id')->get(),
-            'incoming' => EmployeeRequest::managedBy($user)->where('status', 'pending')->count(),
+            'incoming' => in_array('requests', $hidden, true) ? 0 : EmployeeRequest::managedBy($user)->where('status', 'pending')->count(),
             'briefings' => collect($this->briefingList($request))->where('status', '!=', 'done')->count(),
         ]);
     }

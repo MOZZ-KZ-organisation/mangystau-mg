@@ -17,6 +17,7 @@
             <p><span class="muted">{{ $t('subdivision') }}</span><br>{{ ($kk ? $user->subdivision?->name_kz : null) ?: $user->subdivision?->name_ru ?? '—' }}</p>
             <p><span class="muted">{{ $t('phone') }}</span><br>{{ $user->phone ?? '—' }}</p>
         </div>
+        @if ($hasSchedule)
         <div class="card">
             <h2>{{ $t('next_shift') }}</h2>
             @if ($shift)
@@ -29,6 +30,7 @@
             @endif
             <a href="{{ route('cabinet.schedule') }}">{{ $t('schedule') }}</a>
         </div>
+        @endif
         <div class="card">
             <h2>{{ $t('exam') }}</h2>
             @if ($exam)

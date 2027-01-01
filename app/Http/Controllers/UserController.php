@@ -6,6 +6,8 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\ContactChange;
 use App\Models\User;
+use App\Support\AppSections;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
@@ -13,6 +15,11 @@ class UserController extends Controller
     public function profile()
     {
         return new UserResource(Auth::user());
+    }
+
+    public function sections(Request $request)
+    {
+        return response()->json(['data' => ['hidden' => AppSections::hiddenFor($request->user())]]);
     }
 
     public function updateProfile(UpdateProfileRequest $request)

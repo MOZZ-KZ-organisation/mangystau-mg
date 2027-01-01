@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias(['section' => \App\Http\Middleware\CheckAppSection::class]);
         // Действует и на маршруты Voyager: они тоже в группе web
         $middleware->web(append: [\App\Http\Middleware\RejectBlockedUser::class, \App\Http\Middleware\AdminSecondFactor::class]);
     })

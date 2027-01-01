@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Support\AppSections;
 use App\Support\Integrations\Push;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -36,8 +37,10 @@ class SendPush implements ShouldQueue
     private static function start(iterable $groups, array $title, array $body, string $route): void
     {
         try {
+            $excluded = AppSections::usersWithoutPush($route);
             foreach ($groups as $userIds) {
-                $ids = DB::table('push_tokens')->when($userIds, fn ($q) => $q->whereIn('user_id', $userIds))->orderBy('id')->pluck('id');
+                $ids = DB::table('push_tokens')->when($userIds, fn ($q) => $q->whereIn('user_id', $userIds))
+                    ->when($excluded, fn ($q) => $q->whereNotIn('user_id', $excluded))->orderBy('id')->pluck('id');
                 foreach ($ids->chunk(self::CHUNK) as $chunk) {
                     dispatch((new self($title, $body, $route, $chunk->values()->all()))->afterCommit());
                 }

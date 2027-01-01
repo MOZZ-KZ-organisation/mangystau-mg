@@ -59,8 +59,10 @@
     @endif
 </div></header>
 @hasSection('guest') @else
+    @php($hidden = App\Support\AppSections::hiddenFor(auth()->user()))
     <nav><div class="bar">
-        @foreach (['home', 'schedule', 'requests', 'briefings', 'announcements'] as $page)
+        @foreach (['home' => null, 'schedule' => 'work_schedule', 'requests' => 'requests', 'briefings' => null, 'announcements' => 'announcements'] as $page => $section)
+            @continue(in_array($section, $hidden, true))
             <a href="{{ route("cabinet.$page") }}" @if (request()->routeIs("cabinet.$page")) class="on" aria-current="page" @endif>{{ $t($page) }}</a>
         @endforeach
     </div></nav>

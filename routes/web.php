@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppSectionAdminController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BriefingAdminController;
 use App\Http\Controllers\CabinetController;
@@ -37,14 +38,16 @@ Route::prefix('cabinet')->name('cabinet.')->group(function () {
 
     Route::middleware(AuthenticateCabinet::class)->group(function () {
         Route::get('/', [CabinetController::class, 'home'])->name('home');
-        Route::get('schedule', [CabinetController::class, 'schedule'])->name('schedule');
-        Route::get('requests', [CabinetController::class, 'requests'])->name('requests');
-        Route::post('requests', [CabinetController::class, 'storeRequest']);
-        Route::post('requests/{id}/cancel', [CabinetController::class, 'cancelRequest'])->whereNumber('id')->name('requests.cancel');
-        Route::post('requests/{id}/decision', [CabinetController::class, 'decideRequest'])->whereNumber('id')->name('requests.decision');
+        Route::get('schedule', [CabinetController::class, 'schedule'])->middleware('section:work_schedule')->name('schedule');
+        Route::middleware('section:requests')->group(function () {
+            Route::get('requests', [CabinetController::class, 'requests'])->name('requests');
+            Route::post('requests', [CabinetController::class, 'storeRequest']);
+            Route::post('requests/{id}/cancel', [CabinetController::class, 'cancelRequest'])->whereNumber('id')->name('requests.cancel');
+            Route::post('requests/{id}/decision', [CabinetController::class, 'decideRequest'])->whereNumber('id')->name('requests.decision');
+        });
         Route::get('briefings', [CabinetController::class, 'briefings'])->name('briefings');
         Route::post('briefings/{briefing}', [CabinetController::class, 'completeBriefing'])->name('briefings.complete');
-        Route::get('announcements', [CabinetController::class, 'announcements'])->name('announcements');
+        Route::get('announcements', [CabinetController::class, 'announcements'])->middleware('section:announcements')->name('announcements');
     });
 });
 
@@ -72,6 +75,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('contact_changes/{change}', [ContactChangeAdminController::class, 'decide'])->name('admin.contact-changes.decide');
         Route::get('employee_access', [EmployeeAccessAdminController::class, 'index'])->name('admin.employee-access');
         Route::post('employee_access', [EmployeeAccessAdminController::class, 'change'])->name('admin.employee-access.change');
+        Route::get('app_sections', [AppSectionAdminController::class, 'index'])->name('admin.app-sections');
+        Route::post('app_sections/{role}', [AppSectionAdminController::class, 'update'])->whereNumber('role')->name('admin.app-sections.update');
         Route::get('managers', [EmployeeRequestAdminController::class, 'managers'])->name('admin.managers');
         Route::post('managers', [EmployeeRequestAdminController::class, 'setPersonalManager'])->name('admin.managers.personal');
         Route::post('managers/subdivisions/{subdivision}', [EmployeeRequestAdminController::class, 'setSubdivisionManager'])->name('admin.managers.subdivision');
