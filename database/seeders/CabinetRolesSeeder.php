@@ -51,6 +51,7 @@ class CabinetRolesSeeder extends Seeder
         Permission::firstOrCreate(['key' => 'browse_medical_exams'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_shift_check_ins'], ['table_name' => null]);
         Permission::firstOrCreate(['key' => 'browse_app_sections'], ['table_name' => null]);
+        Permission::firstOrCreate(['key' => 'browse_exchange_log'], ['table_name' => null]);
 
         foreach ($roles as $name => [$title, $tables]) {
             $keys = ['browse_admin'];
@@ -93,11 +94,12 @@ class CabinetRolesSeeder extends Seeder
         $this->addMenuItem('admin.medical-exams', 'Сроки медосмотров', 'voyager-calendar', 111, 'browse_medical_exams');
         $this->addMenuItem('admin.shift-check-ins', 'Начало смены', 'voyager-alarm-clock', 112, 'browse_shift_check_ins');
         $this->addMenuItem('admin.app-sections', 'Разделы приложения', 'voyager-phone', 113, 'browse_app_sections');
+        $this->addMenuItem('admin.exchange-log', 'Журнал обменов', 'voyager-refresh', 114, 'browse_exchange_log');
 
         // Без этих прав в админке нет кнопок «Добавить» и «Изменить» у пользователей
         $admin = Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Администратор']);
         $admin->permissions()->syncWithoutDetaching(
-            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos', 'browse_map_objects', 'browse_production', 'browse_contact_changes', 'browse_employee_access', 'browse_medical_exams', 'browse_shift_check_ins', 'browse_app_sections'])->pluck('id')->all()
+            Permission::whereIn('key', ['edit_users', 'add_users', 'browse_audit', 'browse_briefing', 'browse_employee_requests', 'browse_terminals', 'browse_medical_checks', 'browse_ppe', 'browse_courses', 'browse_sos', 'browse_map_objects', 'browse_production', 'browse_contact_changes', 'browse_employee_access', 'browse_medical_exams', 'browse_shift_check_ins', 'browse_app_sections', 'browse_exchange_log'])->pluck('id')->all()
         );
 
         // ИТ-служба: права администратора без инструментов разработчика

@@ -14,6 +14,7 @@
             'admin_access_change' => 'Изменение доступа',
             'app_sections_changed' => 'Разделы приложения',
             'terminal_activated' => 'Подключение терминала',
+            'exchange_retry' => 'Повтор обмена',
         ];
     @endphp
     <div class="page-content container-fluid">

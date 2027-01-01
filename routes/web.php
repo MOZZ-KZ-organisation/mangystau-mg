@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\SecondFactorController;
 use App\Http\Controllers\ContactChangeAdminController;
 use App\Http\Controllers\EmployeeAccessAdminController;
+use App\Http\Controllers\ExchangeLogController;
 use App\Http\Controllers\EmployeeRequestAdminController;
 use App\Http\Controllers\MapObjectAdminController;
 use App\Http\Controllers\MedicalCheckAdminController;
@@ -126,6 +127,8 @@ Route::group(['prefix' => 'admin'], function () {
         Route::post('courses/{course}/unassign/{user}', [CourseAdminController::class, 'unassign'])->whereNumber('user')->name('admin.courses.unassign');
 
         // Только просмотр: записи журнала из админки не меняются
+        Route::get('exchange_log', [ExchangeLogController::class, 'index'])->name('admin.exchange-log');
+        Route::post('exchange_log/retry', [ExchangeLogController::class, 'retry'])->name('admin.exchange-log.retry');
         Route::get('audit', [AuditLogController::class, 'index'])->name('admin.audit');
 
         // Вместо списка Voyager. Имя то же: по нему открывается пункт меню

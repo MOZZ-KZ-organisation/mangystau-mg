@@ -55,7 +55,7 @@ class AuditTest extends TestCase
             $admin->role->permissions()->syncWithoutDetaching([Permission::firstOrCreate(['key' => $key], ['table_name' => null])->id]);
         }
         $this->actingAs($admin);
-        foreach (['app_sections_changed' => 'Разделы приложения', 'terminal_activated' => 'Подключение терминала'] as $action => $name) {
+        foreach (['app_sections_changed' => 'Разделы приложения', 'terminal_activated' => 'Подключение терминала', 'exchange_retry' => 'Повтор обмена'] as $action => $name) {
             Audit::write($action, 'Test:1');
             $this->get("/admin/audit?action=$action")->assertOk()
                 ->assertSee("<td>$name</td>", false)
